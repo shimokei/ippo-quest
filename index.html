@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>一歩クエスト | あそびば</title>
+<meta name="description" content="一歩しか進めないRPG。右は商店、後ろは教会、左はふしぎな泉。限られた準備で一歩前に進み、魔王に挑め。エンディングは160種類。">
+<meta property="og:title" content="一歩クエスト">
+<meta property="og:description" content="一歩しか進めないRPG。準備力が明暗を分ける。エンディングは160種類。">
+<link rel="stylesheet" href="assets/common.css">
+<script src="assets/analytics.js"></script>
+<style>
+  :root { --iq-panel:#221d33; --iq-panel2:#2d2547; --iq-line:#574a85; --iq-gold:#f8d064; }
+  body { background:#14101f; color:#f2ede6; }
+  .cp-wrap { max-width:640px; }
+  .cp-footer { color:#8d84ad; }
+  .px { image-rendering: pixelated; image-rendering: crisp-edges; }
+  .iq-title-logo { text-align:center; padding:18px 0 4px; }
+  .iq-title-logo h1 { font-size:2rem; margin:6px 0 2px; letter-spacing:.06em; color:var(--iq-gold); text-shadow:0 3px 0 #7a4d12; }
+  .iq-title-logo p { color:#bdb2d9; font-size:.9rem; margin:2px 0; }
+  .iq-hero-row { display:flex; justify-content:center; align-items:flex-end; gap:18px; margin:10px 0 2px; }
+  .iq-hero-row img { width:88px; height:88px; }
+  .iq-hero-row img.boss { width:120px; height:120px; }
+  .iq-panel { background:var(--iq-panel); border:2px solid var(--iq-line); border-radius:12px; padding:14px; margin:12px 0; }
+  .iq-panel h3 { margin:0 0 8px; font-size:1rem; color:var(--iq-gold); }
+  .iq-btn { display:inline-block; border:none; cursor:pointer; background:#e4572e; color:#fff; font-weight:700; font-size:1rem; border-radius:999px; padding:12px 26px; }
+  .iq-btn:disabled { background:#55506b; color:#a49ec0; cursor:not-allowed; }
+  .iq-btn.sub { background:var(--iq-panel2); color:#f2ede6; border:1px solid var(--iq-line); }
+  .iq-btn.gold { background:#b8860b; }
+  .iq-btn.big { font-size:1.15rem; padding:14px 34px; width:100%; }
+  .iq-center { text-align:center; }
+  .iq-records { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:10px 0; }
+  .iq-rec { background:var(--iq-panel2); border:1px solid var(--iq-line); border-radius:10px; padding:6px 12px; font-size:.85rem; }
+  .iq-rec b { color:var(--iq-gold); font-size:1.05rem; }
+  .iq-map { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; max-width:340px; margin:0 auto; }
+  .iq-cell { background:#1d2b1a; border:2px solid #3c5a34; border-radius:10px; min-height:86px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px 2px; font-size:.78rem; color:#d8e6c8; }
+  .iq-cell.fac { cursor:pointer; background:#26355c; border-color:#4a63a0; color:#e6ecff; }
+  .iq-cell.fac:hover { border-color:var(--iq-gold); }
+  .iq-cell.fac.sel { border-color:var(--iq-gold); background:#3a3260; }
+  .iq-cell.fac.done { opacity:.75; }
+  .iq-cell img { width:44px; height:44px; }
+  .iq-cell .dir { font-size:.68rem; color:#9fb4e8; }
+  .iq-status { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:10px 0; font-size:.85rem; }
+  .iq-status span { background:var(--iq-panel2); border:1px solid var(--iq-line); border-radius:999px; padding:3px 12px; }
+  .iq-status b { color:var(--iq-gold); }
+  .iq-items-row { display:flex; gap:6px; justify-content:center; min-height:36px; margin:4px 0; flex-wrap:wrap; }
+  .iq-items-row img { width:34px; height:34px; background:#191426; border:1px solid var(--iq-line); border-radius:8px; padding:2px; }
+  .iq-shop-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .iq-item { background:var(--iq-panel2); border:1px solid var(--iq-line); border-radius:10px; padding:10px; }
+  .iq-item img { width:40px; height:40px; }
+  .iq-item .nm { font-weight:700; font-size:.95rem; }
+  .iq-item .ds { font-size:.78rem; color:#c9c0e4; min-height:2.4em; }
+  .iq-item .pr { color:var(--iq-gold); font-weight:700; font-size:.9rem; }
+  .iq-item button { margin-top:6px; width:100%; padding:8px; font-size:.9rem; }
+  .iq-item.owned { border-color:var(--iq-gold); }
+  .iq-battle-stage { display:flex; justify-content:space-between; align-items:flex-end; padding:8px 6px 0; }
+  .iq-battle-stage .side { text-align:center; width:45%; }
+  .iq-battle-stage img.hero { width:84px; height:84px; }
+  .iq-battle-stage img.boss { width:128px; height:128px; }
+  .iq-hpbar { background:#0d0a18; border:1px solid var(--iq-line); border-radius:6px; height:14px; overflow:hidden; margin:4px 0; }
+  .iq-hpfill { height:100%; background:#58b054; transition:width .3s; }
+  .iq-hpfill.boss { background:#c03a30; }
+  .iq-log { background:#0d0a18; border:1px solid var(--iq-line); border-radius:10px; padding:10px 12px; height:220px; overflow-y:auto; font-size:.88rem; line-height:1.65; }
+  .iq-log .crit { color:var(--iq-gold); font-weight:700; }
+  .iq-log .hurt { color:#ff9a8a; }
+  .iq-log .good { color:#9fe89f; }
+  .iq-log .sys { color:#9fb4e8; }
+  @keyframes iqShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+  @keyframes iqBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .anim-shake { animation:iqShake .3s; }
+  .anim-bounce { animation:iqBounce .35s; }
+  .iq-ending-title { font-size:1.45rem; font-weight:800; color:var(--iq-gold); text-align:center; margin:8px 0; line-height:1.4; }
+  .iq-new { display:inline-block; background:#c03a30; color:#fff; font-size:.75rem; font-weight:700; border-radius:999px; padding:2px 10px; vertical-align:middle; margin-left:8px; }
+  .iq-result-banner { text-align:center; font-size:1.2rem; font-weight:800; }
+  .iq-zukan-list { display:grid; grid-template-columns:1fr; gap:6px; }
+  .iq-zk { background:var(--iq-panel2); border:1px solid var(--iq-line); border-radius:8px; padding:8px 12px; font-size:.88rem; }
+  .iq-zk.locked { color:#8d84ad; }
+  .iq-zk .hint { font-size:.76rem; color:#9fb4e8; }
+  .iq-zk img { width:28px; height:28px; vertical-align:middle; margin-right:6px; }
+  .screen { display:none; }
+  .screen.on { display:block; }
+  .iq-howto { font-size:.88rem; color:#c9c0e4; }
+  .iq-howto li { margin:3px 0; }
+</style>
+</head>
+<body>
+<div class="cp-wrap">
+
+  <!-- タイトル画面 -->
+  <section id="screen-title" class="screen on">
+    <div class="iq-title-logo">
+      <div class="iq-hero-row">
+        <img class="px hero" src="assets/img/hero.png" alt="勇者">
+        <img class="px" src="assets/img/boot.png" alt="一歩" style="width:52px;height:52px;">
+        <img class="px boss" src="assets/img/boss.png" alt="魔王">
+      </div>
+      <h1>一歩クエスト</h1>
+      <p>一歩しか進めないRPG。<br>右は商店、後ろは教会、左はふしぎな泉。<br>限られた準備で一歩前に進み、魔王に挑め。</p>
+    </div>
+    <div class="iq-records" id="title-records"></div>
+    <div class="iq-center">
+      <button class="iq-btn big" id="btn-start">▶ ぼうけんをはじめる</button>
+    </div>
+    <div class="iq-panel">
+      <h3>あそびかた</h3>
+      <ul class="iq-howto">
+        <li>所持金は <b>100G</b>、行動力は <b>3</b>。全部の準備はできない。何を選ぶかが全て。</li>
+        <li>右の商店で装備を買い、後ろの教会で加護を1つ受け、左の泉はギャンブル。</li>
+        <li>準備ができたら「一歩前に進む」。その先で魔王が待っている。</li>
+        <li>エンディングは全部で <b id="howto-total">160</b> 種類。準備の組み合わせと戦いぶりで結末が変わる。</li>
+      </ul>
+    </div>
+    <div class="iq-center" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button class="iq-btn sub" id="btn-zukan">📖 エンディング図鑑</button>
+      <button class="iq-btn sub" id="btn-sound">🔊 音：ON</button>
+    </div>
+  </section>
+
+  <!-- 準備画面 -->
+  <section id="screen-prep" class="screen">
+    <h2 style="text-align:center;margin:6px 0;">じゅんびの時間</h2>
+    <div class="iq-status" id="prep-status"></div>
+    <div class="iq-items-row" id="prep-items"></div>
+    <div class="iq-map" id="prep-map"></div>
+    <div class="iq-panel" id="facility-panel"></div>
+    <button class="iq-btn big gold" id="btn-step">👣 一歩前に進む（魔王戦）</button>
+    <div class="iq-center" style="margin-top:10px;">
+      <button class="iq-btn sub" id="btn-prep-back">タイトルへもどる</button>
+    </div>
+  </section>
+
+  <!-- 戦闘画面 -->
+  <section id="screen-battle" class="screen">
+    <h2 style="text-align:center;margin:6px 0;">一歩先の魔王</h2>
+    <div class="iq-battle-stage">
+      <div class="side">
+        <img class="px hero" id="battle-hero" src="assets/img/hero.png" alt="勇者">
+        <div>勇者 HP <b id="battle-hero-hp"></b></div>
+        <div class="iq-hpbar"><div class="iq-hpfill" id="battle-hero-bar"></div></div>
+      </div>
+      <div class="side">
+        <img class="px boss" id="battle-boss" src="assets/img/boss.png" alt="魔王">
+        <div>魔王 HP <b id="battle-boss-hp"></b></div>
+        <div class="iq-hpbar"><div class="iq-hpfill boss" id="battle-boss-bar"></div></div>
+      </div>
+    </div>
+    <div class="iq-log" id="battle-log"></div>
+    <div class="iq-center" style="margin-top:10px;">
+      <button class="iq-btn sub" id="btn-skip">⏩ スキップ</button>
+    </div>
+  </section>
+
+  <!-- 結果画面 -->
+  <section id="screen-result" class="screen">
+    <div class="iq-panel">
+      <div class="iq-result-banner" id="result-banner"></div>
+      <div class="iq-ending-title" id="result-ending-title"></div>
+      <p id="result-ending-body" style="font-size:.95rem;"></p>
+      <p id="result-eval" class="iq-howto"></p>
+      <div class="iq-records" id="result-stats"></div>
+      <div class="iq-center" id="result-progress" style="font-size:.88rem;color:#bdb2d9;"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button class="iq-btn" id="btn-retry">🔁 もう一度（準備から）</button>
+      <button class="iq-btn sub" id="btn-share">📋 結果をコピーしてシェア</button>
+      <button class="iq-btn sub" id="btn-result-zukan">📖 図鑑</button>
+      <button class="iq-btn sub" id="btn-result-title">タイトルへ</button>
+    </div>
+    <p class="iq-center" id="share-msg" style="font-size:.85rem;color:#9fe89f;"></p>
+  </section>
+
+  <!-- 図鑑画面 -->
+  <section id="screen-zukan" class="screen">
+    <h2 style="text-align:center;margin:6px 0;">📖 記録と図鑑</h2>
+    <div class="iq-records" id="zukan-records"></div>
+    <div class="iq-panel">
+      <h3>集めたアイテム <span id="zukan-items-count"></span></h3>
+      <div class="iq-zukan-list" id="zukan-items"></div>
+    </div>
+    <div class="iq-panel">
+      <h3>エンディング図鑑 <span id="zukan-endings-count"></span></h3>
+      <div class="iq-zukan-list" id="zukan-endings"></div>
+    </div>
+    <div class="iq-center">
+      <button class="iq-btn sub" id="btn-zukan-back">もどる</button>
+    </div>
+  </section>
+
+  <footer class="cp-footer">あそびば</footer>
+</div>
+<script src="assets/logic.js"></script>
+<script src="assets/endings.js"></script>
+<script src="assets/game.js"></script>
+</body>
+</html>
