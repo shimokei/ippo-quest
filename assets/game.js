@@ -805,12 +805,19 @@
       } else settleLoc(null, null);
     } catch (e) { settleLoc(null, null); }
     var tries = 0;
+    // 所在地の整形：region と city が同一文字列（例：Tokyo / Tokyo）なら重複させず片方だけにする
+    function fmtLoc(region, city) {
+      region = String(region || "").trim();
+      city = String(city || "").trim();
+      if (city && city.toLowerCase() === region.toLowerCase()) city = "";
+      return city ? region + " " + city : region;
+    }
     (function waitLoc() {
       tries++;
       if (!locSettled && tries < 14) { later(waitLoc, 400); return; }
       if (loc) {
         addLine("―― 通信の向こう側を、確認しました", "", 300);
-        addLine("おまえは " + loc.region + (loc.city ? " " + loc.city : "") + " にいる", "cr-loc", 1100);
+        addLine("おまえは " + fmtLoc(loc.region, loc.city) + " にいる", "cr-loc", 1100);
         addLine("見つけた", "cr-red", 2400);
         addLine(info.red || "つぎは、おまえだ", "cr-red", 3700);
         addLine("（タップで もどる）", "cr-dim", 5400);
