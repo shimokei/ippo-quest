@@ -148,7 +148,8 @@
     "H:reflection": { tone: "horror", title: "水面の順番", body: "泉をのぞいた時、水面の勇者はこちらを見上げていた。戦いに敗れた今、その意味が少しだけ分かる。水面の勇者は、先に沈んだのだ。順番を、教えてくれていたのだ。", close: "水面の勇者は、今もこちらを見上げている。水の底から。", hint: "のぞいてはいけない水面を、のぞいた者へ。" },
     "H:grabbed": { tone: "horror", title: "水かさ", body: "泉の底で掴まれた腕は、戦いの間ずっと重かった。何かが、ずっと、ついてきていた。倒れる瞬間だけ、その重さがすっと消えた。", close: "泉の水かさは、あの日より少しだけ増えている。", hint: "入れてはいけない場所に、手を入れた者へ。" },
     "H:church": { tone: "horror", title: "出席簿", body: "祭壇の裏で見たものは、戦いの間も目蓋の裏にあった。祈りは届いた。だが、届いた先が、神だったかどうかは分からない。", close: "教会の出席簿には、今も勇者の名前が残っている。毎週、字が少しずつ滲んでいる。", hint: "見てはいけない場所を、見てしまった者へ。" },
-    "H:truth": { tone: "horror", title: "記録の外", body: "本を読み、名を聞き、水面をのぞいた。集まった断片は、一つの形になった。魔王は、門の前に立っていたのではない。", close: "門の前に立っていたのは、ずっと、――", red: "足音は、ずっと　二つ　あった", hint: "三つの「いけない」を、全部やった者へ。" }
+    "H:truth": { tone: "horror", title: "記録の外", body: "本を読み、名を聞き、水面をのぞいた。集まった断片は、一つの形になった。魔王は、門の前に立っていたのではない。", close: "門の前に立っていたのは、ずっと、――", red: "足音は、ずっと　二つ　あった", hint: "三つの「いけない」を、全部やった者へ。" },
+    "H:abyss": { tone: "horror", title: "全部やった者", body: "読むなと言われた本を読み、見るなと言われた裏をのぞき、のぞくなと言われた水面をのぞき、入れるなと言われた底に手を入れ、聞くなと言われた名を聞いた。止める声は、全部あった。全部、聞こえていたはずだ。", close: "これは勇者の物語の結末ではない。注意書きを全部破った者への、返事である。", red: "かくれても、みえる", hint: "五つの「いけない」を、全部やった者へ。" }
   };
 
   function endingInfo(id) {
@@ -261,7 +262,7 @@
     if (selectedFacility === "gate") {
       var html = "<h3>👹 ボスの門（前）</h3>" +
         "<p>門の先にいるのは <b>" + L.BOSS.name + "</b>。HP " + L.BOSS.hp + "／攻撃 " + L.BOSS.atk + "／弱点は <b>炎</b>、<b>氷は効きにくい</b>。</p>" +
-        "<p class='iq-howto'>店主の噂では、魔王もまた「一歩しか進めない」呪いにかかっているらしい。だから彼は、ずっと門の前に立っている。</p>" +
+        "<p class='iq-howto'>門は、こちら側からは重いのに、向こう側からは開かないらしい。店主いわく「あいつも一歩しか進めない呪いの身だ。だから何十年も、あそこで待っている」。待つ側にも、待つ理由があるのだろう。</p>" +
         "<div style='display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;'>" +
         "<button class='iq-btn sub' data-talk='ask'>💬 なぜ一歩先にいるのか聞く</button>" +
         "<button class='iq-btn sub' data-talk='invite'>🤝 仲間に誘う</button>" +
@@ -274,13 +275,13 @@
           var k = el.getAttribute("data-talk");
           run.flags.talked = true;
           if (k === "ask") {
-            run.talkText = "魔王「なぜ一歩先か、だと？ ……俺もだ。俺も、一歩しか進めない。門のこちら側に、ずっと立っている。お前が来るのを、な」";
+            run.talkText = "魔王「なぜ一歩先か、だと？ ……俺もだよ。俺も一歩しか進めない。挑む者が来なければ、俺はただの門番だ。お前たちが来るから、俺は魔王でいられる」";
           } else if (k === "invite") {
             run.flags.invite = true;
-            run.talkText = "魔王「仲間……？ ふ、ふむ。悪い気はしない。だが、試しに戦ってからだ。それが作法というものだ」（照れている。初手は外してくれそうだ）";
+            run.talkText = "魔王「仲間……？ ふ、ふむ。悪い気はしない。だが作法として、一度は戦わせてもらう。……その話、戦いの後で続きを聞かせろ」（照れている。初手は外してくれそうだ）";
           } else if (k === "name") {
             run.flags.nameAsked = true;
-            run.talkText = "魔王「名を聞くのか。……いいだろう。俺の名は――『まお』だ」　言い伝えの警告は、いったい何だったのだろう。";
+            run.talkText = "魔王「名を聞くのか。……いいだろう。俺の名は――『まお』だ」　言い伝えの警告は、いったい何だったのだろう。魔王は少しだけ、昔の子供みたいな顔をした。";
             SND.dark();
           }
           SND.select(); renderPrep();
@@ -385,9 +386,9 @@
       return;
     }
     var whispers = [
-      "水面が、かすかに揺れている。風はない。",
-      "近づくと、水の匂いがした。雨の前の、土の匂いだ。",
-      "水面に映る空は、こちらの空より少しだけ暗い。"
+      "水面が、かすかに揺れている。風はない。誰かが下から、こちらの様子をうかがう時の揺れ方だ。",
+      "近づくと水の匂いがした。雨の前の土の匂いと、あと一つ、思い出せない匂いが混じっている。",
+      "水面に映る空は、こちらの空より少しだけ暗い。雲の位置も、少しだけ違う。"
     ];
     var whisper = whispers[Math.floor(Math.random() * whispers.length)];
     p.innerHTML = "<h3>💧 ふしぎな泉（左）― 行動力1・泉でできるのは、どれか1つだけ</h3>" +
@@ -440,6 +441,47 @@
     var f = run.flags;
     return !!(f.readDark || f.reflection || f.peekedBad || f.grabbed);
   }
+  /* 魔王の台詞：準備内容と残HP帯で変わる */
+  function bossOpenLine(st, sum) {
+    var f = st.flags || {};
+    if (f.readDark) return "魔王「その本を、読んだな。……ページの向こうからこちらを見ていたのは、お前だったか」";
+    if (f.nameAsked) return "魔王「名を聞いたな。なら、こちらも名乗らねばならない。――（聞き取れない音）」";
+    if (f.invite) return "魔王「……仲間、か。悪い気はしない。だが試させてもらう。作法だからな」";
+    if (st.items.indexOf("flame_sword") >= 0) return "魔王「炎の剣か。……店主め、余計なことまで教えたな。いいだろう、弱点は本物だ」";
+    if (st.items.some(function (id) { return L.BOOKS.indexOf(id) >= 0; })) return "魔王「剣ではなく、本で来たか。ページの音がする戦いは、久しぶりだ」";
+    if (st.items.length === 0 && !st.blessing && !st.springVisited) return "魔王「……素手か。買い物も、祈りも、水もなしに。お前、門の前の並び方を知らないのか」";
+    if (st.items.indexOf("dark_book") >= 0) return "魔王「その黒い本……読んではいないようだな。賢い。賢いが、それを持ってきた時点で半分は――いや、戦おう」";
+    return "魔王「よく来た。だが、お前も一歩しか進めないのだろう？ なら、ここが世界の果てだ」";
+  }
+  function bossTauntLine(band, st) {
+    var f = st.flags || {};
+    if (f.readDark) {
+      if (band === 90) return "魔王「本の知識か。……だがページの向こうの声は、俺の味方だぞ」";
+      if (band === 60) return "魔王「痛い。だがお前の目も、もう俺と同じ色をしている」";
+      return "魔王「やめろ。その本の最後のページだけは、開けるな」";
+    }
+    if (band === 90) return st.items.indexOf("flame_sword") >= 0
+      ? "魔王「効くな、炎は。……店主の授業料は高かっただろう」"
+      : "魔王「ほう。門を叩く音にしては、悪くない」";
+    if (band === 60) return st.items.some(function (id) { return L.BOOKS.indexOf(id) >= 0; })
+      ? "魔王「ページが、めくれるたびに削られていく。……悪くない戦い方だ」"
+      : "魔王「半分か。何十年も待った甲斐があるというものだ」";
+    return "魔王「……ここまで来た者は、数えるほどしかいない。名を聞いたのも、その一人だ」";
+  }
+  function bossLastLine(sum, st) {
+    var f = st.flags || {};
+    if (sum.win) {
+      if (sum.bookThrowUsed) return "魔王「本は……読むものだと、思っていた……」";
+      if (f.invite) return "魔王「……悪くない。仲間の話、続きを聞こう」";
+      if (f.readDark) return "魔王「勝ったな。……では、約束どおり本を閉じろ。閉じ方を、まだ覚えているなら」";
+      if (sum.remainHp === 1) return "魔王「あと一撃だった。……紙一重とはこのことか」";
+      if (sum.spellsCast >= 3) return "魔王「剣より先に、ページが俺を倒したか」";
+      return "魔王「……悪くない、一歩だった」";
+    }
+    if (sum.bossRemain <= 5) return "魔王「……あと一撃だったな。俺も、冷や汗をかいた」";
+    if (sum.turns <= 2) return "魔王「準備とは、先に済ませておくものだ。門の前でするものじゃない」";
+    return "魔王「帰ったら、まず右を向け。……次があるなら、の話だが」";
+  }
   function startBattle() {
     var st = curState();
     var sum = L.simulateBattle(st, Math.random);
@@ -448,10 +490,13 @@
     var horror = isHorrorRun();
     var bsec = $("screen-battle");
     bsec.classList.toggle("horror", horror);
+    bsec.classList.remove("pinch");
     $("battle-boss").src = "assets/img/" + (horror ? "boss_horror" : "boss") + ".png";
+    $("battle-boss").classList.remove("fx-enraged");
     $("battle-hero").src = "assets/img/" + (run.flags.readDark ? "hero_horror" : "hero") + ".png";
     show("screen-battle");
     var log = $("battle-log"); log.innerHTML = "";
+    var stage = $("battle-stage");
     var heroHp = sum.maxHp, bossHp = L.BOSS.hp;
     function setBars() {
       $("battle-hero-hp").textContent = heroHp;
@@ -466,57 +511,116 @@
       div.innerHTML = html;
       log.appendChild(div); log.scrollTop = log.scrollHeight;
     }
+    /* --- 軽量エフェクト群（transform/opacityのみ、ノードは使い捨てで少数） --- */
+    function spawnDmg(side, text, cls) {
+      if (!stage || !stage.appendChild) return;
+      var s = document.createElement("span");
+      s.className = "iq-dmg pop " + (cls || "");
+      s.textContent = text;
+      s.style.left = side === "boss" ? "62%" : "12%";
+      s.style.top = "18%";
+      stage.appendChild(s);
+      setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 850);
+    }
+    function spellTrail(spell) {
+      if (!stage || !stage.appendChild) return;
+      var colors = { fire: "#ff7a2e", ice: "#aee6ff", thunder: "#ffe94d", heal: "#9fe89f" };
+      var d = document.createElement("span");
+      d.className = "iq-spell-dot";
+      d.style.background = colors[spell] || "#fff";
+      d.style.left = "22%"; d.style.top = "42%";
+      stage.appendChild(d);
+      try {
+        var anim = d.animate([
+          { transform: "translateX(0) scale(1)", opacity: 1 },
+          { transform: "translateX(" + (stage.offsetWidth * 0.45 || 160) + "px) scale(1.5)", opacity: 0.9 }
+        ], { duration: 260, easing: "ease-in" });
+        if (anim && anim.finished) anim.finished.then(function () { if (d.parentNode) d.parentNode.removeChild(d); });
+        else setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 320);
+      } catch (e) { setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 320); }
+    }
+    function flash(el, cls) {
+      el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+      setTimeout(function () { el.classList.remove(cls); }, 160);
+    }
+    function knock(el, cls) {
+      el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    }
     line("一歩前に進んだ！ " + L.BOSS.name + " が現れた！", "sys");
-    if (run.flags.readDark) line("魔王「その本を、読んだな。……ページの向こうからこちらを見ていたのは、お前だったか」", "sys");
-    else if (run.flags.nameAsked) line("魔王「名を聞いたな。なら、こちらも名乗らねばならない。――（聞き取れない音）」", "sys");
-    else if (run.flags.invite) line("魔王「……仲間、か。悪い気はしない。だが試させてもらう」", "sys");
-    else line("魔王「よく来た。だが、お前も一歩しか進めないのだろう？」", "sys");
-    var idx = 0, finished = false;
+    line(bossOpenLine(st, sum), "sys");
+    var idx = 0, finished = false, hitStopUntil = 0, skipping = false;
     function finish() {
       if (finished) return; finished = true;
       if (battleTimer) { clearInterval(battleTimer); battleTimer = null; }
-      if (sum.win) line("魔王「……悪くない、一歩だった」", "sys");
+      line(bossLastLine(sum, st), "sys");
       setTimeout(function () { showResult(sum, st); }, 700);
     }
     var SPELL_TXT = { fire: "🔥 炎の書が開いた！炎魔法 18ダメージ！", ice: "❄ 氷の書が開いた！氷魔法 5ダメージ、魔王が凍りついた！", thunder: "⚡ 雷の書が開いた！雷魔法 7ダメージ！", heal: "📗 癒しの書が開いた！HPが回復した" };
+    var SPELL_FX = { fire: "fire", ice: "ice", thunder: "thunder", heal: "heal" };
     function stepEvent() {
+      if (!skipping && Date.now() < hitStopUntil) return; // ヒットストップ中は進めない
       if (idx >= sum.events.length) { finish(); return; }
       var ev = sum.events[idx++];
       var heroEl = $("battle-hero"), bossEl = $("battle-boss");
       if (ev.type === "attack") {
         bossHp = ev.bossHp;
         line("勇者の攻撃！" + (ev.fire ? "🔥" : "") + " " + ev.dmg + " のダメージ" + (ev.crit ? " <span class='crit'>会心の一撃！</span>" : ""), ev.crit ? "crit" : "");
-        bossEl.classList.remove("anim-shake"); void bossEl.offsetWidth; bossEl.classList.add("anim-shake");
-        if (ev.crit) SND.crit(); else SND.hit();
+        knock(bossEl, "anim-knock-r");
+        flash(bossEl, ev.fire ? "fx-hit-fire" : "fx-hit");
+        spawnDmg("boss", ev.dmg, ev.crit ? "crit" : ev.fire ? "fire" : "");
+        if (ev.crit) { SND.crit(); hitStopUntil = Date.now() + 260; stage.classList.remove("anim-stage-shake"); void stage.offsetWidth; stage.classList.add("anim-stage-shake"); }
+        else if (ev.fire) { SND.hit(); hitStopUntil = Date.now() + 150; }
+        else SND.hit();
       } else if (ev.type === "spell") {
         if (ev.bossHp !== undefined) bossHp = ev.bossHp;
         if (ev.hp !== undefined) heroHp = ev.hp;
-        line(SPELL_TXT[ev.spell] || "魔法が発動した", "good"); SND.spell();
+        line(SPELL_TXT[ev.spell] || "魔法が発動した", "good");
+        spellTrail(ev.spell);
+        if (ev.spell === "heal") { spawnDmg("hero", "+12", "heal"); }
+        else { flash(bossEl, ev.spell === "fire" ? "fx-hit-fire" : "fx-hit"); spawnDmg("boss", ev.dmg, SPELL_FX[ev.spell] || ""); if (ev.spell === "fire") hitStopUntil = Date.now() + 150; }
+        SND.spell();
       } else if (ev.type === "poison") {
         bossHp = ev.bossHp;
         line("☠ 毒が回っている… " + ev.dmg + " ダメージ", "good");
+        spawnDmg("boss", ev.dmg, "poison");
       } else if (ev.type === "book_throw") {
         bossHp = ev.bossHp;
-        line("📕 黒い書を投げつけた！ " + ev.dmg + " のダメージ（魔王が一番驚いている）", "crit"); SND.crit();
+        line("📕 黒い書を投げつけた！ " + ev.dmg + " のダメージ（魔王が一番驚いている）", "crit");
+        knock(bossEl, "anim-knock-r"); spawnDmg("boss", ev.dmg, "crit");
+        SND.crit(); hitStopUntil = Date.now() + 300;
+      } else if (ev.type === "taunt") {
+        line(bossTauntLine(ev.band, st), "sys");
+        if (ev.band === 60) bossEl.classList.add("fx-enraged");
+        if (ev.band === 30) { bossEl.classList.remove("anim-shake"); void bossEl.offsetWidth; bossEl.classList.add("anim-shake"); }
+      } else if (ev.type === "pinch") {
+        bsec.classList.add("pinch");
+        line("（息が荒い。回復か、守りか。あとがない）", "sys");
       } else if (ev.type === "boss") {
         heroHp = ev.hp;
         line("魔王の攻撃！ " + ev.dmg + " のダメージを受けた", "hurt");
-        heroEl.classList.remove("anim-shake"); void heroEl.offsetWidth; heroEl.classList.add("anim-shake");
+        knock(heroEl, "anim-knock-l");
+        flash(heroEl, "fx-hit");
+        spawnDmg("hero", ev.dmg, "hurt");
         SND.hurt();
       } else if (ev.type === "smoke") {
         line("煙幕で魔王の攻撃が外れた！", "good");
       } else if (ev.type === "freeze") {
         line("❄ 魔王は凍りついて動けない！", "good");
+        flash(bossEl, "fx-hit");
       } else if (ev.type === "invite") {
         line("魔王は照れて、攻撃が空を切った", "good");
       } else if (ev.type === "evade") {
         line("💨 疾風のブーツ！ 攻撃をかわした！", "good");
+        knock(heroEl, "anim-bounce");
       } else if (ev.type === "life_save") {
         line("✨ 命の加護が発動！ HP1で踏みとどまった！", "good"); SND.heal();
+        hitStopUntil = Date.now() + 300;
       } else if (ev.type === "potion") {
         line("💊 回復薬を使った！ HPが " + ev.hp + " に回復", "good"); SND.heal();
+        spawnDmg("hero", "+25", "heal");
       } else if (ev.type === "down") {
         line("勇者は倒れた……", "hurt");
+        knock(heroEl, "anim-shake");
       }
       setBars();
       if (idx >= sum.events.length) finish();
@@ -524,6 +628,7 @@
     battleTimer = setInterval(stepEvent, horror ? 950 : 620);
     $("btn-skip").onclick = function () {
       if (battleTimer) { clearInterval(battleTimer); battleTimer = null; }
+      skipping = true; hitStopUntil = 0;
       while (idx < sum.events.length) stepEvent();
       finish();
     };
@@ -536,18 +641,63 @@
     horrorTimers.forEach(function (t) { clearTimeout(t); });
     horrorTimers = [];
     var rs = $("screen-result");
-    rs.classList.remove("h-strip", "h-mono", "h-decay");
+    rs.classList.remove("h-strip", "h-mono", "h-decay", "fx-gag", "fx-lose", "fx-dep", "fx-heart", "fx-win");
     $("horror-stage").style.display = "none";
+    var ov = $("crash-overlay");
+    if (ov) { ov.classList.remove("on"); ov.innerHTML = ""; }
     $("result-btns").style.opacity = "";
     $("result-btns").style.pointerEvents = "";
     ["result-stats", "result-eval", "result-progress", "result-banner"].forEach(function (id) { $(id).classList.remove("fadeout"); });
   }
   function later(fn, ms) { horrorTimers.push(setTimeout(fn, ms)); }
   function horrorPattern(id) {
+    if (id === "H:abyss") return "crash";
     if (id === "H:truth" || id === "H:dark-lose") return "strip";
     if (id === "H:reflection" || id === "H:grabbed") return "mono";
     if (id === "H:church" || id === "H:dark-win") return "decay";
     return null;
+  }
+  /* ---------- エンディング演出（カテゴリ別＋代表結末の固有差分） ----------
+   * 勝利=星が舞う／敗北=色が褪せる／ギャグ=タイトルが弾む＋小物が飛ぶ／
+   * 鬱=青灰色＋本文をゆっくり出す／ホラー=従来パターン＋最深はクラッシュ風。
+   * どれも表示タイミング・色・transformだけの安い手段で作る。 */
+  function spawnFxChar(ch, cls) {
+    var rs = $("screen-result");
+    if (!rs || !rs.appendChild) return;
+    rs.style.position = "relative";
+    var s = document.createElement("span");
+    s.className = cls || "iq-star";
+    s.textContent = ch;
+    s.style.left = (12 + Math.random() * 70) + "%";
+    s.style.top = "6%";
+    rs.appendChild(s);
+    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 1900);
+  }
+  function applyCategoryFx(sum, endingId, info) {
+    var rs = $("screen-result");
+    if (info.tone === "gag") {
+      rs.classList.add("fx-gag");
+      if (endingId === "S:book-throw") later(function () { spawnFxChar("📕", "iq-fx-fly"); }, 350);
+      if (endingId === "S:invite") { later(function () { spawnFxChar("💗", "iq-star"); }, 300); later(function () { spawnFxChar("💗", "iq-star"); }, 650); }
+      if (endingId === "S:stone") later(function () { spawnFxChar("💧", "iq-star"); }, 350);
+      return;
+    }
+    if (info.tone === "dep") {
+      rs.classList.add("fx-dep");
+      typeSegments($("result-ending-body"), info.body, 1250); // 鬱は「間」で効かせる
+      return;
+    }
+    if (sum.win) {
+      rs.classList.add("fx-win");
+      for (var i = 0; i < 7; i++) (function (n) { later(function () { spawnFxChar("✦", "iq-star"); }, 120 * n); })(i);
+      if (endingId === "S:one-hp" || endingId === "S:life-save") rs.classList.add("fx-heart");
+      if (endingId === "S:crit-finish") later(function () {
+        rs.classList.remove("anim-stage-shake"); void rs.offsetWidth; rs.classList.add("anim-stage-shake");
+      }, 250);
+    } else {
+      rs.classList.add("fx-lose");
+      if (endingId === "S:no-prep") typeSegments($("result-ending-body"), info.body, 500);
+    }
   }
   function showResult(sum, st) {
     clearHorror();
@@ -573,6 +723,7 @@
     $("share-msg").textContent = "";
     show("screen-result");
     if (pat) applyHorrorResult(pat, endingId, info);
+    else applyCategoryFx(sum, endingId, info);
     if (window.cpTrack) window.cpTrack("ending", { id: endingId });
   }
   function typeSegments(el, body, interval) {
@@ -583,9 +734,83 @@
     });
     return segs.length * interval;
   }
+  /* 最深ホラー（H:abyss）専用：クラッシュ風オーバーレイ。
+   * 見た目だけの演出で、ブラウザや端末に実害はない。
+   * IPジオロケーションは閲覧者のブラウザ内で取得して表示するだけで、
+   * サーバ送信・保存は一切しない（localStorageにも書かない）。
+   * 取得範囲は都道府県・市区町村レベルまで。失敗時は所在地なしで演出のみ。 */
+  function runCrashOverlay(info) {
+    var ov = $("crash-overlay");
+    if (!ov) return;
+    ov.innerHTML = "";
+    ov.classList.add("on");
+    if (ov.setAttribute) ov.setAttribute("aria-hidden", "false");
+    function addLine(text, cls, delay) {
+      later(function () {
+        var d = document.createElement("div");
+        if (cls) d.className = cls;
+        d.textContent = text;
+        ov.appendChild(d);
+      }, delay);
+    }
+    addLine("> きろくを読み込んでいます", "", 500);
+    addLine("> 勇者データ ... OK", "", 1150);
+    addLine("> 魔王データ ... OK", "", 1800);
+    addLine("> エンディング ... 見つかりません", "cr-dim", 2500);
+    addLine("> 存在しないはずの記録が、1件あります", "", 3300);
+    addLine("> じゃあ、こちらの番だ", "cr-dim", 4300);
+    // IPから所在地（都道府県・市区町村）を推定。失敗・タイムアウト時は所在地なし。
+    var loc = null, locSettled = false;
+    function settleLoc(region, city) {
+      if (locSettled) return; locSettled = true;
+      if (region) loc = { region: region, city: city || "" };
+    }
+    try {
+      if (typeof fetch === "function") {
+        var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        var to = setTimeout(function () { if (ctrl) ctrl.abort(); settleLoc(null, null); }, 3800);
+        fetch("https://ipapi.co/json/", ctrl ? { signal: ctrl.signal } : undefined)
+          .then(function (r) { return r.json(); })
+          .then(function (j) { clearTimeout(to); settleLoc(j && j.region, j && j.city); })
+          .catch(function () { clearTimeout(to); settleLoc(null, null); });
+      } else settleLoc(null, null);
+    } catch (e) { settleLoc(null, null); }
+    var tries = 0;
+    (function waitLoc() {
+      tries++;
+      if (!locSettled && tries < 14) { later(waitLoc, 400); return; }
+      if (loc) {
+        addLine("―― 通信の向こう側を、確認しました", "", 300);
+        addLine("あなたの居場所：" + loc.region + (loc.city ? " " + loc.city + " のあたり" : ""), "cr-loc", 1100);
+        addLine((loc.city || loc.region) + " からでも、" + (info.red || "かくれても、みえる"), "cr-red", 2400);
+      } else {
+        addLine("……今日は、居場所までは見つけられなかった", "cr-dim", 300);
+        addLine("次は、分からない", "cr-red", 1500);
+      }
+      addLine("（タップで もどる）", "cr-dim", 4200);
+      later(closeCrash, 9000);
+    })();
+    function closeCrash() {
+      ov.classList.remove("on");
+      if (ov.setAttribute) ov.setAttribute("aria-hidden", "true");
+    }
+    ov.onclick = closeCrash;
+  }
   function applyHorrorResult(pat, endingId, info) {
     var rs = $("screen-result");
     var stage = $("horror-stage");
+    if (pat === "crash") {
+      // まず画面が壊れたように見せ、裏では剥落（strip）型の結果を用意する
+      var wrap = null;
+      try { wrap = document.querySelector(".cp-wrap"); } catch (e) {}
+      if (wrap) {
+        wrap.classList.add("fx-glitch");
+        later(function () { wrap.classList.remove("fx-glitch"); }, 1500);
+      }
+      SND.dark();
+      later(function () { runCrashOverlay(info); }, 1650);
+      pat = "strip";
+    }
     if (pat === "strip") {
       rs.classList.add("h-strip");
       stage.style.display = "block";

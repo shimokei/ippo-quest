@@ -11,27 +11,29 @@
   var START_AP = 3;
   var MAX_TURNS = 30;
 
+  /* 店主は元・冒険者。売り文句には昔の自分の失敗談が混じる。
+   * 神父は帳面をつけている。祈りには、前の勇者たちの気配が混じる。 */
   var SHOP_ITEMS = [
-    { id: "flame_sword", name: "炎の剣", img: "sword_flame", price: 80, kind: "weapon", desc: "攻撃+5・炎属性（魔王の弱点を突く：与ダメージ1.5倍）", shop: "店主「魔王の弱点は炎だ。高いが、間違いない品だよ」" },
-    { id: "steel_sword", name: "鋼の剣", img: "sword_steel", price: 60, kind: "weapon", desc: "攻撃+7（純粋な火力）", shop: "店主「堅実な一品。迷ったらこれだね」" },
-    { id: "shield", name: "革の盾", img: "shield", price: 40, kind: "gear", desc: "防御+3", shop: "店主「死ななきゃ、また挑める。それが大事さ」" },
-    { id: "armor", name: "鉄の鎧", img: "armor", price: 70, kind: "gear", desc: "防御+5、HP+10", shop: "店主「重いが頼れる。着ていくかい？」" },
-    { id: "book_fire", name: "炎の書", img: "book_fire", price: 35, kind: "book", desc: "魔法の書：3ターンごとに炎魔法（防御無視・弱点で18ダメージ）", shop: "店主「剣が買えなくても、魔法がある。読み解けば勝手に唱えてくれるよ」" },
-    { id: "book_ice", name: "氷の書", img: "book_ice", price: 35, kind: "book", desc: "魔法の書：4ターンごとに氷魔法（魔王は氷に強く5ダメージ）＋魔王の次の攻撃を凍結させて外す", shop: "店主「魔王は氷が苦手じゃない。だが凍らせる意味はある」" },
-    { id: "book_thunder", name: "雷の書", img: "book_thunder", price: 40, kind: "book", desc: "魔法の書：2ターンごとに雷魔法（防御無視7ダメージ・よく回る）", shop: "店主「地味だが回転が速い。チリも積もれば、だ」" },
-    { id: "book_heal", name: "癒しの書", img: "book_heal", price: 45, kind: "book", desc: "魔法の書：4ターンごとに回復魔法（HP+12）", shop: "店主「倒れなければ、いつか勝てる。そういう戦い方もある」" },
-    { id: "potion", name: "回復薬", img: "potion", price: 30, kind: "consumable", desc: "戦闘中、HPが35%以下になった時に自動で使いHP+25", shop: "店主「保険ってのは、安いうちに買うもんだ」" },
-    { id: "smoke", name: "煙幕玉", img: "smoke", price: 20, kind: "consumable", desc: "戦闘開始時、魔王の最初の2回の攻撃が必ず外れる", shop: "店主「序盤をしのぐならこれ。安いけど効くよ」" },
-    { id: "powder", name: "力の粉", img: "powder", price: 25, kind: "consumable", desc: "攻撃+3（安くて確実な火力底上げ）", shop: "店主「地味？ 地味なのが一番裏切らないのさ」" },
-    { id: "poison", name: "毒の小瓶", img: "poison", price: 25, kind: "consumable", desc: "戦闘中5ターン、ターンのはじめに魔王へ3ダメージ（防御無視）", shop: "店主「正々堂々？ 勝てば官軍って言うだろう」" },
-    { id: "boots", name: "疾風のブーツ", img: "boots", price: 30, kind: "gear", desc: "魔王の攻撃を15%の確率で回避する", shop: "店主「当たらなければ、防御なんていらないのさ」" },
-    { id: "dark_book", name: "黒い書", img: "book_dark", price: 10, kind: "special", desc: "⚠ 棚の奥にあった怪しい書。店主が「それだけはやめておけ」と止める。買うと『読む／読まない』を選べる", shop: "店主「……それは、売り物じゃない。いや、売るけど。後悔しても知らないよ」" }
+    { id: "flame_sword", name: "炎の剣", img: "sword_flame", price: 80, kind: "weapon", desc: "攻撃+5・炎属性（魔王の弱点を突く：与ダメージ1.5倍）", shop: "店主「あいつの弱点は炎だ。俺が若い頃、それを知らずに3回死にかけた。……高いのは、授業料込みだと思ってくれ」" },
+    { id: "steel_sword", name: "鋼の剣", img: "sword_steel", price: 60, kind: "weapon", desc: "攻撃+7（純粋な火力）", shop: "店主「迷ったら鋼だ。俺の初代の相棒も鋼だった。……2代目も鋼だった。3代目は、まあ、聞くな」" },
+    { id: "shield", name: "革の盾", img: "shield", price: 40, kind: "gear", desc: "防御+3", shop: "店主「革は軽くて、逃げる時も邪魔にならない。逃げるのも立派な戦術だ。俺はそれで生き残った」" },
+    { id: "armor", name: "鉄の鎧", img: "armor", price: 70, kind: "gear", desc: "防御+5、HP+10", shop: "店主「重いぞ。だが門の前で転んだら、その重さが命綱になる。試着はタダだ、着てみな」" },
+    { id: "book_fire", name: "炎の書", img: "book_fire", price: 35, kind: "book", desc: "魔法の書：3ターンごとに炎魔法（防御無視・弱点で18ダメージ）", shop: "店主「字が読めれば剣はいらない、って本当だった。ページが勝手にめくれて勝手に唱える。あんたは立ってればいい」" },
+    { id: "book_ice", name: "氷の書", img: "book_ice", price: 35, kind: "book", desc: "魔法の書：4ターンごとに氷魔法（魔王は氷に強く5ダメージ）＋魔王の次の攻撃を凍結させて外す", shop: "店主「あいつは氷じゃ傷つかない。だが、凍れば止まる。止まれば、その分だけ息ができる」" },
+    { id: "book_thunder", name: "雷の書", img: "book_thunder", price: 40, kind: "book", desc: "魔法の書：2ターンごとに雷魔法（防御無視7ダメージ・よく回る）", shop: "店主「チリも積もれば山となる、を地で行く本だ。地味だが、俺はこういうのが一番信用できる」" },
+    { id: "book_heal", name: "癒しの書", img: "book_heal", price: 45, kind: "book", desc: "魔法の書：4ターンごとに回復魔法（HP+12）", shop: "店主「倒れなきゃ負けじゃない。粘る戦い方は、見てる側は退屈だが、生き残る側は真剣だ」" },
+    { id: "potion", name: "回復薬", img: "potion", price: 30, kind: "consumable", desc: "戦闘中、HPが35%以下になった時に自動で使いHP+25", shop: "店主「ピンチで自動的に効く。飲む暇もない戦いだからな。……味は、聞くな」" },
+    { id: "smoke", name: "煙幕玉", img: "smoke", price: 20, kind: "consumable", desc: "戦闘開始時、魔王の最初の2回の攻撃が必ず外れる", shop: "店主「出だしの2発を消せる。それだけで戦いの景色が変わる。安いうちに買っとけ」" },
+    { id: "powder", name: "力の粉", img: "powder", price: 25, kind: "consumable", desc: "攻撃+3（安くて確実な火力底上げ）", shop: "店主「地味？ ああ地味だ。だが地味なもんほど裏切らない。派手な剣は、折れる時も派手だった」" },
+    { id: "poison", name: "毒の小瓶", img: "poison", price: 25, kind: "consumable", desc: "戦闘中5ターン、ターンのはじめに魔王へ3ダメージ（防御無視）", shop: "店主「卑怯？ 門の向こうで待ってる奴に言え。……まあ、俺も現役の頃は使わなかったがな。使えばよかったと、今でも思う」" },
+    { id: "boots", name: "疾風のブーツ", img: "boots", price: 30, kind: "gear", desc: "魔王の攻撃を15%の確率で回避する", shop: "店主「当たらなきゃ痛くない。当たらなきゃ、防御なんていらない。運も実力のうちだ」" },
+    { id: "dark_book", name: "黒い書", img: "book_dark", price: 10, kind: "special", desc: "⚠ 棚の奥にあった怪しい書。店主が「それだけはやめておけ」と止める。買うと『読む／読まない』を選べる", shop: "店主「……それに触るなと言ったはずだ。値札は、前に持ってた奴が勝手に付けた。俺は一度も売った覚えがない」" }
   ];
 
   var BLESSINGS = [
-    { id: "power", name: "力の加護", img: "bless_power", desc: "攻撃+4", line: "神父「力は、振るう者の心で決まる。迷わず行きなさい」" },
-    { id: "guard", name: "守りの加護", img: "shield", desc: "防御+3、HP+20", line: "神父「守りとは、明日も戦うための祈りです」" },
-    { id: "life", name: "命の加護", img: "bless_life", desc: "戦闘中1回だけ、致死ダメージをHP1で耐える", line: "神父「一度だけ、死の淵から引き戻しましょう。……一度だけ、ですよ」" }
+    { id: "power", name: "力の加護", img: "bless_power", desc: "攻撃+4", line: "神父「力を授けます。帳面には、あなたの名前を太字で書きました。……前の勇者は、細字でした」" },
+    { id: "guard", name: "守りの加護", img: "shield", desc: "防御+3、HP+20", line: "神父「守りの祈りは、地味です。でも私の帳面で一番長生きしているのは、いつも守りを選んだ人たちです」" },
+    { id: "life", name: "命の加護", img: "bless_life", desc: "戦闘中1回だけ、致死ダメージをHP1で耐える", line: "神父「一度だけ、引き戻します。帳面の、この欄に印をつけました。……この印が消えた人は、まだ一人もいません」" }
   ];
 
   // 泉の結果（確率つき）。id は記録・エンディング分岐に使う
@@ -92,10 +94,18 @@
     var totalDealt = 0, critCount = 0, bossHits = 0, lastCrit = false, spellsCast = 0;
     var events = [];
     var win = false, timeout = false;
+    var tauntBands = [90, 60, 30]; // 魔王HP 75% / 50% / 25% を切ったら台詞イベント
+    var pinchFired = false;
 
     function hurtBoss(dmg, ev) {
+      var before = bossHp;
       bossHp -= dmg; totalDealt += dmg;
       if (ev) events.push(ev);
+      for (var ti = 0; ti < tauntBands.length; ti++) {
+        if (before > tauntBands[ti] && bossHp <= tauntBands[ti] && bossHp > 0) {
+          events.push({ type: "taunt", turn: turn, band: tauntBands[ti], bossHp: Math.max(0, bossHp) });
+        }
+      }
       if (bossHp <= 0) { win = true; }
     }
 
@@ -147,8 +157,13 @@
         events.push({ type: missKind, turn: turn });
       } else {
         var bd = Math.max(1, s.bossAtk - s.def + Math.floor(rng() * 3) - 1);
+        var hpBefore = hp;
         hp -= bd; bossHits++;
         events.push({ type: "boss", turn: turn, dmg: bd, hp: Math.max(0, hp) });
+        if (!pinchFired && hp > 0 && hpBefore > s.maxHp * 0.35 && hp <= s.maxHp * 0.35) {
+          pinchFired = true;
+          events.push({ type: "pinch", turn: turn, hp: hp });
+        }
         if (hp <= 0) {
           if (s.lifeBlessing && !lifeUsed) {
             lifeUsed = true; hp = 1;
@@ -204,6 +219,9 @@
     var goldLeft = START_GOLD - (st.spent || 0);
     var noPrep = st.items.length === 0 && !st.blessing && !st.springVisited;
     var horrorSeeds = (flags.readDark ? 1 : 0) + (flags.nameAsked ? 1 : 0) + (flags.reflection ? 1 : 0);
+    // 最深ホラー：5つの「いけないこと」（黒い書を読む／祭壇の裏をのぞく／水面をのぞく／底に手を入れて掴まれる／魔王の名を聞く）を全部踏んだ場合のみ
+    var allForbidden = flags.readDark && flags.nameAsked && flags.reflection && flags.grabbed && flags.peekedBad;
+    if (allForbidden) return "H:abyss";
 
     if (sum.win) {
       if (horrorSeeds >= 3) return "H:truth";
