@@ -47,6 +47,65 @@
     lose: function () { [392, 330, 262, 196].forEach(function (f, i) { tone(f, 0.2, "triangle", 0.06, i * 0.14); }); }
   };
 
+  /* ---------- 最深ホラー（H:abyss）専用の機械音 ----------
+   * クラッシュ風演出の間、途切れない機械音を流し続ける。
+   * 構成：高音の持続音「ピーーー」（正弦波＋13Hzの震えで機械っぽく）＋
+   *       ノイズ「ガーーー」（ホワイトノイズをバンドパスし、ゆっくりうねらせる）。
+   * 音量はマスターを小さく絞り（最大0.055）、フェードイン/アウトで耳障りにしない。
+   * 音ON/OFF設定（soundOn）に従い、OFFなら鳴らさない。
+   * 停止は stopAbyssNoise() に一元化し、オーバーレイを閉じる時と
+   * 結果画面を離れる時（clearHorror）の両方から必ず呼ぶ。 */
+  var abyssNoise = null;
+  function startAbyssNoise() {
+    if (!soundOn || abyssNoise) return;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      var t = actx.currentTime;
+      var master = actx.createGain();
+      master.gain.setValueAtTime(0, t);
+      master.gain.linearRampToValueAtTime(0.055, t + 1.4);
+      master.connect(actx.destination);
+      // 「ピーーー」：持続する高音＋微振動
+      var osc = actx.createOscillator(); osc.type = "sine"; osc.frequency.value = 1244;
+      var og = actx.createGain(); og.gain.value = 0.28;
+      var lfo = actx.createOscillator(); lfo.type = "sine"; lfo.frequency.value = 13;
+      var lfoG = actx.createGain(); lfoG.gain.value = 0.09;
+      lfo.connect(lfoG); lfoG.connect(og.gain);
+      osc.connect(og); og.connect(master);
+      // 「ガーーー」：バンドパスしたホワイトノイズ＋遅いうねり
+      var len = actx.sampleRate * 2;
+      var buf = actx.createBuffer(1, len, actx.sampleRate);
+      var ch = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+      var src = actx.createBufferSource(); src.buffer = buf; src.loop = true;
+      var bp = actx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 420; bp.Q.value = 0.8;
+      var ng = actx.createGain(); ng.gain.value = 0.45;
+      var lfo2 = actx.createOscillator(); lfo2.type = "sine"; lfo2.frequency.value = 0.23;
+      var lfo2G = actx.createGain(); lfo2G.gain.value = 0.18;
+      lfo2.connect(lfo2G); lfo2G.connect(ng.gain);
+      src.connect(bp); bp.connect(ng); ng.connect(master);
+      osc.start(); lfo.start(); src.start(); lfo2.start();
+      abyssNoise = { master: master, nodes: [osc, lfo, src, lfo2] };
+    } catch (e) { abyssNoise = null; }
+  }
+  function stopAbyssNoise() {
+    if (!abyssNoise) return;
+    var n = abyssNoise; abyssNoise = null;
+    try {
+      var t = actx.currentTime;
+      n.master.gain.cancelScheduledValues(t);
+      n.master.gain.setValueAtTime(n.master.gain.value, t);
+      n.master.gain.linearRampToValueAtTime(0, t + 0.25);
+      setTimeout(function () {
+        n.nodes.forEach(function (x) { try { x.stop(); } catch (e) {} });
+        try { n.master.disconnect(); } catch (e) {}
+      }, 350);
+    } catch (e) {
+      n.nodes.forEach(function (x) { try { x.stop(); } catch (e) {} });
+    }
+  }
+
   /* ---------- 通算記録 ---------- */
   var REC_KEY = "ippo_records_v1";
   var rec = { plays: 0, wins: 0, losses: 0, endings: {}, items: {} };
@@ -703,6 +762,7 @@
   var lastResult = null;
   var horrorTimers = [];
   function clearHorror() {
+    stopAbyssNoise(); // 結果画面を離れる時は機械音を必ず止める（残響事故の防止）
     horrorTimers.forEach(function (t) { clearTimeout(t); });
     horrorTimers = [];
     var rs = $("screen-result");
@@ -809,6 +869,7 @@
     if (!ov) return;
     ov.innerHTML = "";
     ov.classList.add("on");
+    startAbyssNoise(); // 演出の間、機械音を流し続ける（閉じる時に必ず止める）
     if (ov.setAttribute) ov.setAttribute("aria-hidden", "false");
     function addLine(text, cls, delay) {
       later(function () {
@@ -866,6 +927,7 @@
       later(closeCrash, 11000);
     })();
     function closeCrash() {
+      stopAbyssNoise();
       ov.classList.remove("on");
       if (ov.setAttribute) ov.setAttribute("aria-hidden", "true");
     }
@@ -1002,6 +1064,7 @@
   $("btn-zukan-back").addEventListener("click", function () { renderTitle(); show(lastScreen); });
   $("btn-sound").addEventListener("click", function () {
     soundOn = !soundOn;
+    if (!soundOn) stopAbyssNoise();
     try { localStorage.setItem("ippo_sound", soundOn ? "on" : "off"); } catch (e) {}
     renderTitle(); if (soundOn) SND.select();
   });
