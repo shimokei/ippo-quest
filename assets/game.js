@@ -810,8 +810,8 @@
       if (!locSettled && tries < 14) { later(waitLoc, 400); return; }
       if (loc) {
         addLine("―― 通信の向こう側を、確認しました", "", 300);
-        addLine("あなたの居場所：" + loc.region + (loc.city ? " " + loc.city + " のあたり" : ""), "cr-loc", 1100);
-        addLine((loc.city || loc.region) + " からでも、かくれても、みえる", "cr-red", 2400);
+        addLine("おまえは " + loc.region + (loc.city ? " " + loc.city : "") + " にいる", "cr-loc", 1100);
+        addLine("見つけた", "cr-red", 2400);
         addLine(info.red || "つぎは、おまえだ", "cr-red", 3700);
         addLine("（タップで もどる）", "cr-dim", 5400);
       } else {
