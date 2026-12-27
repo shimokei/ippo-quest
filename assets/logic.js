@@ -67,6 +67,9 @@
     if (has("powder")) atk += 3;
     if (flags.charm) def += 1; // 教会で拾った古いお守り
     if (flags.readDark) atk += 3; // 黒い書の知識（ただし魔王も強くなる）
+    // 五つの「いけないこと」を全部踏むと、呪われた力が完成する。
+    // 魔王に全く負けない力：戦いは成立せず、一撃で終わる。
+    if (flags.readDark && flags.nameAsked && flags.reflection && flags.grabbed && flags.peekedBad) atk += 999;
     if (st.blessing === "power") atk += 4;
     if (st.blessing === "guard") { def += 3; maxHp += 20; }
     if (st.spring === "power") atk += 5;

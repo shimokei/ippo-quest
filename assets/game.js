@@ -143,13 +143,13 @@
     "S:book-master": { title: "書に生きる者", body: "剣を持たない勇者の戦いは、静かだった。ページがめくれるたび、魔法が魔王を削る。最後のページを閉じた時、戦いは終わっていた。", close: "剣を持たなかった手は、今、村の子供たちに文字を教えている。", hint: "魔法の書を何度も唱えて勝つと…？" },
     "D:silent-hero": { tone: "dep", title: "誰も知らない勝利", body: "祈りも借りず、水も飲まず、誰にも相談せず、勇者は世界を救った。村に帰っても、誰もそのことを知らない。勇者も、言わなかった。", close: "勝った夜、勇者はいつもの店でいつもの夕食を食べた。誰も、何も、気づかなかった。", hint: "加護も泉も話しかけもなしで勝つと…？" },
     "D:unseen": { tone: "dep", title: "届かなかった報告", body: "誰の助けも借りず、勇者は善戦した。あと少しだった。だが、その「あと少し」を知る者は、門の向こうに一人もいない。", close: "村では今も、勇者は「旅の途中」ということになっている。訂正する者は、もういない。", hint: "誰にも頼らず善戦して倒れると…？" },
-    "H:dark-win": { tone: "horror", title: "勝者の目", body: "黒い書の知識で、勇者は勝った。魔王は倒れ、世界は救われた。帰り道、勇者は店の窓ガラスに映る自分を見た。", close: "窓の中の勇者は、こちらより半拍遅れて、瞬きをした。", hint: "読んではいけない書を、読んでしまった者へ。" },
-    "H:dark-lose": { tone: "horror", title: "貸し出された本", body: "黒い書を読んだ勇者は、倒れた。知識は力にならなかった。いや、力にはなった。使う側が、逆だっただけだ。", close: "商店の棚の奥では今夜も、貸し出し中の本が一冊、戻ってくるのを待っている。", red: "ページは、まだ　めくれています", hint: "読んではいけない書を、読んでしまった者へ。" },
-    "H:reflection": { tone: "horror", title: "水面の順番", body: "泉をのぞいた時、水面の勇者はこちらを見上げていた。戦いに敗れた今、その意味が少しだけ分かる。水面の勇者は、先に沈んだのだ。順番を、教えてくれていたのだ。", close: "水面の勇者は、今もこちらを見上げている。水の底から。", hint: "のぞいてはいけない水面を、のぞいた者へ。" },
-    "H:grabbed": { tone: "horror", title: "水かさ", body: "泉の底で掴まれた腕は、戦いの間ずっと重かった。何かが、ずっと、ついてきていた。倒れる瞬間だけ、その重さがすっと消えた。", close: "泉の水かさは、あの日より少しだけ増えている。", hint: "入れてはいけない場所に、手を入れた者へ。" },
-    "H:church": { tone: "horror", title: "出席簿", body: "祭壇の裏で見たものは、戦いの間も目蓋の裏にあった。祈りは届いた。だが、届いた先が、神だったかどうかは分からない。", close: "教会の出席簿には、今も勇者の名前が残っている。毎週、字が少しずつ滲んでいる。", hint: "見てはいけない場所を、見てしまった者へ。" },
-    "H:truth": { tone: "horror", title: "記録の外", body: "本を読み、名を聞き、水面をのぞいた。集まった断片は、一つの形になった。魔王は、門の前に立っていたのではない。", close: "門の前に立っていたのは、ずっと、――", red: "足音は、ずっと　二つ　あった", hint: "三つの「いけない」を、全部やった者へ。" },
-    "H:abyss": { tone: "horror", title: "全部やった者", body: "読むなと言われた本を読み、見るなと言われた裏をのぞき、のぞくなと言われた水面をのぞき、入れるなと言われた底に手を入れ、聞くなと言われた名を聞いた。止める声は、全部あった。全部、聞こえていたはずだ。", close: "これは勇者の物語の結末ではない。注意書きを全部破った者への、返事である。", red: "かくれても、みえる", hint: "五つの「いけない」を、全部やった者へ。" }
+    "H:dark-win": { tone: "horror", title: "強すぎた勝者", body: "黒い書の力は本物だった。魔王の攻撃は届かず、勇者の一撃は重すぎた。勝ちはした。だが戦いの途中から、剣を振るっているのが自分なのか、本なのか、分からなくなっていた。", close: "帰り道、店の窓に映る勇者は、こちらより半拍遅れて瞬きをした。力はまだ、増えている途中だった。", hint: "読んではいけない書を、読んでしまった者へ。" },
+    "H:dark-lose": { tone: "horror", title: "器のほう", body: "力は本物だった。だが、受け止める器のほうが先に限界だった。勇者が倒れたあとも、右手だけがしばらく、ページをめくる動きを続けていた。", close: "商店の棚の奥では今夜も、貸し出し中の本が一冊、戻ってくるのを待っている。次の器を。", red: "ページは、まだ　めくれています", hint: "読んではいけない書を、読んでしまった者へ。" },
+    "H:reflection": { tone: "horror", title: "先に立っていた者", body: "水面をのぞいた時、向こう側の勇者と目が合った。あの時、力の一部が移っていたのだ。戦いで腕は勝手に強く振るえた。だが身体のほうが、その力に最後までついてこなかった。", close: "水面の勇者は、今も立っている。こちらが倒れた分、あちらの足取りは、少し軽い。", hint: "のぞいてはいけない水面を、のぞいた者へ。" },
+    "H:grabbed": { tone: "horror", title: "貸し手", body: "底で掴まれた腕は、戦いの間、別人のように動いた。力は確かに貸されていた。倒れる瞬間、その腕の力がすっと引いていった。貸し手が、回収に来たのだ。", close: "泉の水かさは、あの日より少しだけ増えている。次の手を、待てる深さになった。", hint: "入れてはいけない場所に、手を入れた者へ。" },
+    "H:church": { tone: "horror", title: "届いた先", body: "祭壇の裏で見た『目』は、祈りに混ざって力をくれた。受けるたびに、強くなる。だがその力の届け先は、神父の帳面の、神の欄には書かれていなかった。", close: "教会の出席簿には、今も勇者の名前が残っている。出席の印は、今日も増えている。本人は、もう来ていないのに。", hint: "見てはいけない場所を、見てしまった者へ。" },
+    "H:truth": { tone: "horror", title: "門番の記録", body: "本を読み、名を聞き、水面をのぞいた。集まった力と断片は、ひとつの事実を示していた。魔王は災いそのものではない。あれは、力の行き先を門の前で食い止める、番人だったのだ。", close: "門の前に立っていたのは、ずっと、――", red: "足音は、ずっと　二つ　あった", hint: "三つの「いけない」を、全部やった者へ。" },
+    "H:abyss": { tone: "horror", title: "全部やった者", body: "読むなと言われた本を読み、見るなと言われた裏をのぞき、のぞくなと言われた水面をのぞき、入れるなと言われた底に手を入れ、聞くなと言われた名を聞いた。五つの力と呪いが重なった時、勇者は魔王に全く負けない力を得た。魔王戦は、一瞬で終わった。門番は、もういない。", close: "これは勇者の物語の結末ではない。力は次の受け手を探している。画面のこちら側に、一人、いる。", red: "つぎは、おまえだ", hint: "五つの「いけない」を、全部やった者へ。" }
   };
 
   function endingInfo(id) {
@@ -208,8 +208,9 @@
   function newRun() {
     run = {
       items: [], blessing: null, spring: null, springVisited: false, springAction: null, springText: "",
+      springMainUsed: false, springLog: [], springReachCount: 0,
       spent: 0, ap: L.START_AP, gold: L.START_GOLD, counted: false,
-      flags: {}, darkConfirm: false, darkDecided: false, peeked: false, peekText: "",
+      flags: {}, darkConfirm: false, darkDecided: false, peeked: false, peekCount: 0, peekText: "",
       talkText: "", lastShopLine: ""
     };
     selectedFacility = "gate";
@@ -231,8 +232,8 @@
     if (run.items.indexOf("dark_book") >= 0) icons += "<span style='font-size:.8rem;color:#c9a0f0;'>📕黒い書" + (run.flags.readDark ? "（読んだ）" : run.darkDecided ? "（読まない）" : "（未読）") + "</span>";
     if (run.flags.charm) icons += "<span style='font-size:.8rem;color:#f8d064;'>🧿古いお守り</span>";
     if (run.springVisited) {
-      var lab = run.spring === "power" ? "力の水" : run.spring === "life" ? "命の水" : run.spring === "plain" ? "ただの水" :
-        run.springAction === "peek" ? "のぞいてしまった" : run.springAction === "reach-bad" ? "掴まれた" : "泉";
+      var lab = run.flags.reflection ? "のぞいてしまった" : run.flags.grabbed ? "掴まれた" :
+        run.spring === "power" ? "力の水" : run.spring === "life" ? "命の水" : run.spring === "plain" ? "ただの水" : "泉";
       icons += "<span style='font-size:.8rem;color:#9fd8f0;'>💧" + lab + "</span>";
     }
     $("prep-items").innerHTML = icons || "<span style='font-size:.8rem;color:#8d84ad;'>まだ何も持っていない</span>";
@@ -350,10 +351,17 @@
         });
         html3 += "</div>";
       }
-      if (!run.peeked) {
-        html3 += "<div class='iq-darkbox'><p>祭壇の裏側が、少しだけ気になる。神父は静かに言った。「そこは、見てはいけません」</p>" +
-          "<button class='iq-btn sub' id='btn-peek'>⚠ 祭壇の裏をのぞく（見てはいけない、と言われている）</button></div>";
-      } else if (run.peekText) {
+      if (!run.flags.peekedBad) {
+        if (run.peekCount === 0) {
+          html3 += "<div class='iq-darkbox'><p>祭壇の裏側が、少しだけ気になる。神父は静かに言った。「そこは、見てはいけません」</p>" +
+            "<button class='iq-btn sub' id='btn-peek'>⚠ 祭壇の裏をのぞく（見てはいけない、と言われている）</button></div>";
+        } else {
+          // 一度目はお守りで済んだ。だが「もう一度」は違う。分かっていて、またのぞく者への警告。
+          html3 += "<div class='iq-darkbox'><p>お守りがあったから、前回は済んだのだ。神父は今度は強く言った。「もう二度と、のぞいてはいけません。二度目は、誰にも止められません」</p>" +
+            "<button class='iq-btn sub' id='btn-peek'>⚠ もう一度、祭壇の裏をのぞく（今度こそ、ただでは済まない）</button></div>";
+        }
+      }
+      if (run.peekText) {
         html3 += "<p class='iq-talk'>" + run.peekText + "</p>";
       }
       p.innerHTML = html3;
@@ -366,13 +374,16 @@
       var pk = $("btn-peek");
       if (pk) pk.addEventListener("click", function () {
         run.peeked = true;
-        if (Math.random() < 0.5) {
+        run.peekCount += 1;
+        // 一度目は運（お守り／目）。だが二度目は確定的に「見てしまう」。
+        // 警告を踏んで繰り返した者だけが、確信犯としてフラグを立てられる。
+        if (run.peekCount < 2 && Math.random() < 0.5) {
           run.flags.charm = true;
-          run.peekText = "祭壇の裏には、古いお守りが落ちていた。誰のかは分からない。拾うと、防御が少し上がった気がした。神父は、見ないふりをした。";
+          run.peekText = "祭壇の裏には、古いお守りが落ちていた。誰のかは分からない。拾うと、防御が少し上がった気がした。神父は、見ないふりをした。……だが、裏側の暗がりは、さっきより少しだけ近くなった気がした。";
           SND.bless();
         } else {
           run.flags.peekedBad = true;
-          run.peekText = "祭壇の裏には、目があった。……いや、何もなかった。何も、なかったはずだ。神父はもう、何も言わなかった。";
+          run.peekText = "祭壇の裏には、目があった。今度ははっきりと、こちらを見ていた。目が合った瞬間、冷たい力が指先から流れ込んだ気がした。……いや、何もなかった。何も、なかったはずだ。神父はもう、何も言わなかった。";
           SND.dark();
         }
         renderPrep();
@@ -380,57 +391,73 @@
       return;
     }
     // spring
-    if (run.springVisited) {
-      var img = run.springAction === "peek" ? "spring_horror" : "spring";
-      p.innerHTML = "<h3>💧 ふしぎな泉（左）</h3><div class='iq-center'><img class='px' src='assets/img/" + img + ".png' style='width:56px;height:56px;'></div><p>" + run.springText + "</p>";
-      return;
-    }
+    // 泉の「恵み」（飲む／小石）は1回だけ・行動力1。
+    // 一方、のぞく／底に手を入れるは恵みとは別の「禁止行為」として分離した。
+    // 行動力は不要で、恵みを受けた後でも、水を飲まなくても踏める。
+    // （v3では泉の行動が1つに排他で、最深ホラーに必要な reflection と grabbed が両立しなかった）
     var whispers = [
       "水面が、かすかに揺れている。風はない。誰かが下から、こちらの様子をうかがう時の揺れ方だ。",
       "近づくと水の匂いがした。雨の前の土の匂いと、あと一つ、思い出せない匂いが混じっている。",
       "水面に映る空は、こちらの空より少しだけ暗い。雲の位置も、少しだけ違う。"
     ];
     var whisper = whispers[Math.floor(Math.random() * whispers.length)];
-    p.innerHTML = "<h3>💧 ふしぎな泉（左）― 行動力1・泉でできるのは、どれか1つだけ</h3>" +
-      "<p class='iq-howto'>" + whisper + "</p>" +
-      "<div style='display:flex;flex-direction:column;gap:6px;'>" +
-      "<button class='iq-btn' id='btn-drink'" + (run.ap <= 0 ? " disabled" : "") + ">💧 泉の水を飲む（何が出るかはお楽しみ）</button>" +
-      "<button class='iq-btn sub' id='btn-stone'" + (run.ap <= 0 ? " disabled" : "") + ">🪨 小石を投げてみる（精霊が怒るかもしれない）</button>" +
-      "<button class='iq-btn sub' id='btn-peek-spring'" + (run.ap <= 0 ? " disabled" : "") + ">⚠ 水面をのぞきこむ（のぞいてはいけない、と看板に書いてある）</button>" +
-      "<button class='iq-btn sub' id='btn-reach'" + (run.ap <= 0 ? " disabled" : "") + ">⚠ 底に手を入れる（何か沈んでいる。何か、いるかもしれない）</button>" +
-      "</div>";
-    function springDone(action, text, snd) {
-      run.springVisited = true; run.springAction = action; run.springText = text; run.ap -= 1;
+    var imgS = run.flags.reflection ? "spring_horror" : "spring";
+    var htmlS = "<h3>💧 ふしぎな泉（左）</h3>" +
+      "<div class='iq-center'><img class='px' src='assets/img/" + imgS + ".png' style='width:56px;height:56px;'></div>" +
+      "<p class='iq-howto'>" + whisper + "</p>";
+    if (run.springLog.length) {
+      htmlS += run.springLog.map(function (t) { return "<p>" + t + "</p>"; }).join("");
+    }
+    htmlS += "<div style='display:flex;flex-direction:column;gap:6px;'>";
+    if (!run.springMainUsed) {
+      htmlS += "<button class='iq-btn' id='btn-drink'" + (run.ap <= 0 ? " disabled" : "") + ">💧 泉の水を飲む（行動力1・何が出るかはお楽しみ）</button>" +
+        "<button class='iq-btn sub' id='btn-stone'" + (run.ap <= 0 ? " disabled" : "") + ">🪨 小石を投げてみる（行動力1・精霊が怒るかもしれない）</button>";
+    }
+    if (!run.flags.reflection) {
+      htmlS += "<button class='iq-btn sub' id='btn-peek-spring'>⚠ 水面をのぞきこむ（行動力は要らない。のぞいてはいけない、と看板に書いてある）</button>";
+    }
+    if (!run.flags.grabbed) {
+      htmlS += run.springReachCount === 0
+        ? "<button class='iq-btn sub' id='btn-reach'>⚠ 底に手を入れる（行動力は要らない。何か沈んでいる。何か、いるかもしれない）</button>"
+        : "<button class='iq-btn sub' id='btn-reach'>⚠ もう一度、底に手を入れる（さっき手渡されたのに、まだ欲しいのか）</button>";
+    }
+    htmlS += "</div>";
+    p.innerHTML = htmlS;
+    function springLog(action, text, snd) {
+      run.springVisited = true; run.springAction = action; run.springText = text;
+      run.springLog.push(text);
       if (snd) snd(); renderPrep();
     }
     var d = $("btn-drink");
     if (d) d.addEventListener("click", function () {
       var r = Math.random(), acc = 0, out = L.SPRING_OUTCOMES[0];
       for (var i = 0; i < L.SPRING_OUTCOMES.length; i++) { acc += L.SPRING_OUTCOMES[i].rate; if (r < acc) { out = L.SPRING_OUTCOMES[i]; break; } }
-      run.spring = out.id;
+      run.spring = out.id; run.springMainUsed = true; run.ap -= 1;
       recordItem("spring:" + out.id);
-      springDone("drink", "あなたが飲んだのは <b>" + (out.id === "power" ? "力の水（攻撃+5）" : out.id === "life" ? "命の水（HP+30）" : "ただの水（……何も起きなかった）") + "</b> だった。泉はもう静かだ。", SND.spring);
+      springLog("drink", "あなたが飲んだのは <b>" + (out.id === "power" ? "力の水（攻撃+5）" : out.id === "life" ? "命の水（HP+30）" : "ただの水（……何も起きなかった）") + "</b> だった。", SND.spring);
     });
     var stn = $("btn-stone");
     if (stn) stn.addEventListener("click", function () {
-      run.flags.stone = true; run.spring = "plain";
+      run.flags.stone = true; run.spring = "plain"; run.springMainUsed = true; run.ap -= 1;
       recordItem("spring:plain");
-      springDone("stone", "小石は、ぽちゃん、と沈んだ。……水面が、露骨に不機嫌な波紋を広げた。飲んだ水は、ただの水だった。精霊の怒りのせいかもしれない。", SND.spring);
+      springLog("stone", "小石は、ぽちゃん、と沈んだ。……水面が、露骨に不機嫌な波紋を広げた。飲んだ水は、ただの水だった。精霊の怒りのせいかもしれない。", SND.spring);
     });
     var pk2 = $("btn-peek-spring");
     if (pk2) pk2.addEventListener("click", function () {
-      run.flags.reflection = true; run.spring = null;
-      springDone("peek", "水面に映る勇者は、こちらを見上げていた。あなたが瞬きをすると、水面の勇者は、瞬きをしなかった。……泉は、もう静かだ。", SND.dark);
+      run.flags.reflection = true;
+      springLog("peek", "水面に映る勇者は、こちらを見上げていた。あなたが瞬きをすると、水面の勇者は、瞬きをしなかった。その瞬間、冷たい力が目の奥から流れ込んだ気がした。……泉は、もう静かだ。", SND.dark);
     });
     var rch = $("btn-reach");
     if (rch) rch.addEventListener("click", function () {
-      if (Math.random() < 0.5) {
-        run.spring = "power";
-        recordItem("spring:power");
-        springDone("reach-good", "底から、冷たい水の塊をすくい上げた。<b>力の水（攻撃+5）</b>だ。……今のは、誰かが手渡してくれたのだろうか。", SND.spring);
+      run.springReachCount += 1;
+      // 一度目は運（力の水／掴まれる）。だが二度目は確定的に掴まれる。
+      // 手渡されたのに、また手を入れた者への因果。
+      if (run.springReachCount < 2 && Math.random() < 0.5) {
+        if (!run.spring) { run.spring = "power"; recordItem("spring:power"); }
+        springLog("reach-good", "底から、冷たい水の塊をすくい上げた。<b>力の水（攻撃+5）</b>だ。……今のは、誰かが手渡してくれたのだろうか。", SND.spring);
       } else {
-        run.flags.grabbed = true; run.spring = null;
-        springDone("reach-bad", "底で、何かが指に触れた。冷たくて、指の形をしていた。慌てて手を引くと、腕には小さな手の形の痣が残っていた（HP-5）。", SND.dark);
+        run.flags.grabbed = true;
+        springLog("reach-bad", "底で、何かが指に触れた。冷たくて、指の形をしていた。今度は離してくれなかった。慌てて手を引くと、腕には小さな手の形の痣が残り、痣から冷たい力が流れ込んできた（HP-5）。", SND.dark);
       }
     });
   }
@@ -444,6 +471,7 @@
   /* 魔王の台詞：準備内容と残HP帯で変わる */
   function bossOpenLine(st, sum) {
     var f = st.flags || {};
+    if (f.readDark && f.nameAsked && f.reflection && f.grabbed && f.peekedBad) return "魔王「……お前、何を全部やってきた。その力は、俺より向こう側のものだ。近づくな。……頼む、近づくな」";
     if (f.readDark) return "魔王「その本を、読んだな。……ページの向こうからこちらを見ていたのは、お前だったか」";
     if (f.nameAsked) return "魔王「名を聞いたな。なら、こちらも名乗らねばならない。――（聞き取れない音）」";
     if (f.invite) return "魔王「……仲間、か。悪い気はしない。だが試させてもらう。作法だからな」";
@@ -470,6 +498,7 @@
   }
   function bossLastLine(sum, st) {
     var f = st.flags || {};
+    if (f.readDark && f.nameAsked && f.reflection && f.grabbed && f.peekedBad) return "魔王「俺は……門番だったんだ。あの力を、こちら側に来させないための、な。……あとは、知らん」";
     if (sum.win) {
       if (sum.bookThrowUsed) return "魔王「本は……読むものだと、思っていた……」";
       if (f.invite) return "魔王「……悪くない。仲間の話、続きを聞こう」";
@@ -782,13 +811,16 @@
       if (loc) {
         addLine("―― 通信の向こう側を、確認しました", "", 300);
         addLine("あなたの居場所：" + loc.region + (loc.city ? " " + loc.city + " のあたり" : ""), "cr-loc", 1100);
-        addLine((loc.city || loc.region) + " からでも、" + (info.red || "かくれても、みえる"), "cr-red", 2400);
+        addLine((loc.city || loc.region) + " からでも、かくれても、みえる", "cr-red", 2400);
+        addLine(info.red || "つぎは、おまえだ", "cr-red", 3700);
+        addLine("（タップで もどる）", "cr-dim", 5400);
       } else {
         addLine("……今日は、居場所までは見つけられなかった", "cr-dim", 300);
-        addLine("次は、分からない", "cr-red", 1500);
+        addLine("だが、力はもう、こちら側を見ている", "cr-red", 1500);
+        addLine(info.red || "つぎは、おまえだ", "cr-red", 2700);
+        addLine("（タップで もどる）", "cr-dim", 4400);
       }
-      addLine("（タップで もどる）", "cr-dim", 4200);
-      later(closeCrash, 9000);
+      later(closeCrash, 11000);
     })();
     function closeCrash() {
       ov.classList.remove("on");
