@@ -1,4 +1,6 @@
-/* 一歩クエスト UIロジック */
+/* 一歩クエスト UIロジック v2
+ * 魔法の書・追加選択肢（黒い書/祭壇の裏/泉の行動/魔王への話しかけ）・
+ * ホラー演出パターン（剥落/単色/崩壊）・余韻の一文 を含む */
 (function () {
   "use strict";
   var L = window.IPPO;
@@ -33,6 +35,8 @@
     crit: function () { tone(1180, 0.1, "square", 0.07); tone(1560, 0.14, "square", 0.06, 0.07); },
     hurt: function () { tone(130, 0.14, "sawtooth", 0.06); },
     heal: function () { tone(659, 0.1, "triangle", 0.07); tone(880, 0.16, "triangle", 0.07, 0.09); },
+    spell: function () { tone(740, 0.09, "sawtooth", 0.04); tone(988, 0.12, "sawtooth", 0.04, 0.06); },
+    dark: function () { tone(98, 0.5, "sine", 0.08); tone(104, 0.5, "sine", 0.06, 0.05); },
     win: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.18, "square", 0.05, i * 0.12); }); },
     lose: function () { [392, 330, 262, 196].forEach(function (f, i) { tone(f, 0.2, "triangle", 0.06, i * 0.14); }); }
   };
@@ -52,10 +56,33 @@
   }
   function recordItem(key) { if (!rec.items[key]) { rec.items[key] = 1; saveRec(); } }
 
-  /* ---------- エンディング文の合成 ---------- */
+  /* ---------- エンディング文の合成 ----------
+   * 文体方針：本文は完結させず「前後を想像させる余韻の一文」で閉じる。
+   * 特殊は固有の余韻文、軸エンディングはプールからIDで決定的に選ぶ。 */
+  function pickById(pool, id) {
+    var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+    return pool[h % pool.length];
+  }
+  var WIN_CLOSE = [
+    "帰り道、商店の前を通ると、店主が看板をしまいかけていた。「いい顔になったじゃないか」と、彼は言った。",
+    "その夜、村の教会では鐘が一度だけ鳴った。誰が鳴らしたのかは、神父にも分からないそうだ。",
+    "泉の水面は、今日も静かだった。勇者が勝ったことを、水面は誰にも教えなかった。",
+    "魔王の門は閉じたまま、二度と開かなかった。……開かなかった、はずだ。",
+    "もし、あの時ちがう品を選んでいたら。今も村の酒場では、そんな『もし』の話で夜が更ける。",
+    "勇者の名前は、村の台帳の端に小さく残った。字が小さいのは、書いた人の照れくささだという。"
+  ];
+  var LOSE_CLOSE = [
+    "倒れた勇者の荷物は、翌朝、商店の棚に並んでいた。値段は、出発の時より少し安くなっていた。",
+    "神父は、次の勇者のために同じ祈りを唱えた。声は、いつもより少しだけ小さかった。",
+    "泉の水面に映るのは、もう勇者ではない。水面はただ、次の喉の渇きを待っている。",
+    "魔王は今日も一歩先にいる。明日も明後日も。ただし、挑む者の荷物だけは、少しずつ増えていく。",
+    "セールストークのうまい店では、つい予定にない物まで買ってしまう。命がけの買い物では、なおさらだ。",
+    "一歩の差だった、と村の者は言った。だが当人は知っている。差は一歩よりずっと前、買い物の時点でついていた。"
+  ];
   var W_WEAPON = {
     flame: { core: "炎の剣士", name: "炎の剣", text: "炎の剣が魔王の弱点を突き通した。燃え上がる刃の一閃が、勝敗を決めたのだ。" },
     steel: { core: "鋼の剣士", name: "鋼の剣", text: "鋼の剣の確かな重みが、魔王を少しずつ、しかし確実に追い詰めていった。" },
+    book: { core: "書の使い手", name: "魔法の書", text: "剣ではなく、書が戦った。ページの向こうから届く魔法が、魔王を確実に削り続けた。" },
     none: { core: "素手の拳士", name: "素手", text: "剣すら持たず、拳と準備だけで魔王に勝った。もはや伝説である。" }
   };
   var W_HP = {
@@ -70,6 +97,7 @@
     long: { adj: "持久戦の", text: "長い長い戦いの末の勝利だった。足が棒のようである。" }
   };
   var BLESS_TXT = {
+    some: { suffix: "・加護", name: "何らかの加護", text: "加護の祈りが、この戦いを静かに支えていた。" },
     power: { suffix: "・力の加護", name: "力の加護", text: "力の加護が、最後の一撃に確かに乗っていた。" },
     guard: { suffix: "・守りの加護", name: "守りの加護", text: "守りの加護が、致命傷になるはずの攻撃を何度も受け止めた。" },
     life: { suffix: "・命の加護", name: "命の加護", text: "命の加護への祈りが、この戦いを静かに支えていた。" },
@@ -78,6 +106,8 @@
   var SPRING_TXT = {
     power: { name: "力の水", text: "泉の力の水が、腕に力を与え続けていた。" },
     life: { name: "命の水", text: "泉の命の水が、身体の奥で静かに支えていた。" },
+    blessed: { name: "泉の恵み", text: "泉の恵みが、戦いの間ずっと勇者を支えていた。" },
+    went: { name: "泉", text: "泉での出来事が、戦いの間も頭の片隅にあった。" },
     plain: { name: "ただの水", text: "" },
     none: { name: "泉なし", text: "" }
   };
@@ -89,39 +119,63 @@
   };
   var L_GOLD = {
     broke: "財布は空っぽだった。かけた分の、何かが足りなかったのだ。",
+    left: "財布にはまだ余りがあった。使わなかった分が、今は悔やまれる。",
     some: "財布にはまだ余りがあった。使わなかった分が、今は悔やまれる。",
     rich: "財布はほとんど手つかずだった。お金は、使ってこそ力になる。"
   };
   var SPECIALS = {
-    "S:life-save": { title: "命の加護に抱かれた勝利", body: "致死の一撃を受けたはずだった。だが勇者は倒れなかった。命の加護が、最後の1点の命を握りしめていたのだ。そのまま振るった一撃が、魔王を沈めた。", hint: "命の加護を受けて、死にかけながら勝つと…？" },
-    "S:one-hp": { title: "残り1の勝利", body: "残りの命は、わずかに1。それでも最後の一撃は勇者のものだった。世界は、紙一重で救われた。", hint: "残りHPちょうど1で勝つと…？" },
-    "S:no-spend": { title: "一銭も使わなかった者", body: "商店には目もくれなかった。加護と泉と己の力だけで、魔王を倒したのだ。財布は出発時と同じ重さのまま、世界が救われた。", hint: "商店で何も買わずに勝つと…？" },
-    "S:potion-clutch": { title: "回復薬が分けた明暗", body: "倒れかけたその時、回復薬が身体を立て直した。あの1本がなければ、結末は逆だっただろう。", hint: "回復薬に助けられて接戦を制すと…？" },
-    "S:smoke-rush": { title: "煙に巻いた電撃戦", body: "煙幕が魔王の目を奪い、その隙に全てが終わった。魔王は、最後まで勇者の姿を捉えきれなかった。", hint: "煙幕玉を使って電撃的に勝つと…？" },
-    "S:all-in": { title: "全財産をかけた勝利", body: "財布は空っぽ。だが、その全てが確かに力に変わっていた。1Gの無駄もなかったのだ。", hint: "所持金を使い果たして勝つと…？" },
-    "S:plain-win": { title: "ただの水と勝った者", body: "泉の水は、ただの水だった。それでも勇者は勝った。つまりこれは、実力である。", hint: "ただの水を飲んで、それでも勝つと…？" },
-    "S:self-reliant": { title: "誰にも頼らなかった勝利", body: "教会の加護も、泉の恵みも借りなかった。商店の品と自分の足だけで、世界を救った。", hint: "加護も泉もなしで勝つと…？" },
-    "S:crit-finish": { title: "会心の一撃", body: "最後の一撃は、ひときわ重く、鋭く決まった。会心の一撃が、魔王にとどめを刺したのだ。", hint: "会心の一撃でとどめを刺すと…？" },
-    "S:no-prep": { title: "無謀な一歩", body: "何の準備もなく、勇者は一歩前に進んだ。その先にあったのは、一瞬の終わりだった。……次は、まず右を向こう。", hint: "何も準備せずに一歩進むと…？" },
-    "S:so-close": { title: "あと一撃だった", body: "魔王の命は、あと僅かだった。あと一撃。あと一歩の準備があれば、その一撃は届いただろう。", hint: "魔王をあと一撃まで追い詰めて倒れると…？" },
-    "S:plain-lose": { title: "ただの水の味", body: "泉の水は、ただの水だった。そして勇者は倒れた。敗因は水ではない。だが、思い出すのはあの水の味である。", hint: "ただの水を飲んで、善戦の末に倒れると…？" }
+    "S:life-save": { title: "命の加護に抱かれた勝利", body: "致死の一撃を受けたはずだった。だが勇者は倒れなかった。命の加護が、最後の1点の命を握りしめていたのだ。そのまま振るった一撃が、魔王を沈めた。", close: "「一度だけ」の約束は守られた。だが神父は帳面を開き、次の勇者の欄にも、もう印をつけている。", hint: "命の加護を受けて、死にかけながら勝つと…？" },
+    "S:one-hp": { title: "残り1の勝利", body: "残りの命は、わずかに1。それでも最後の一撃は勇者のものだった。世界は、紙一重で救われた。", close: "帰り道は長かった。一歩ごとに、さっきまでの戦いが遠くなっていった。", hint: "残りHPちょうど1で勝つと…？" },
+    "S:no-spend": { title: "一銭も使わなかった者", body: "商店には目もくれなかった。加護と泉と己の力だけで、魔王を倒したのだ。財布は出発時と同じ重さのまま、世界が救われた。", close: "財布は重いままだった。だが店主は、次に来る勇者のために、棚を磨き直したという。", hint: "商店で何も買わずに勝つと…？" },
+    "S:potion-clutch": { title: "回復薬が分けた明暗", body: "倒れかけたその時、回復薬が身体を立て直した。あの1本がなければ、結末は逆だっただろう。", close: "空になった薬瓶は、今も勇者の棚にある。捨てられないのだそうだ。", hint: "回復薬に助けられて接戦を制すと…？" },
+    "S:smoke-rush": { title: "煙に巻いた電撃戦", body: "煙幕が魔王の目を奪い、その隙に全てが終わった。魔王は、最後まで勇者の姿を捉えきれなかった。", close: "煙が晴れた時、戦いは終わっていた。魔王は最期まで、煙の向こうの顔を見ていない。", hint: "煙幕玉を使って電撃的に勝つと…？" },
+    "S:all-in": { title: "全財産をかけた勝利", body: "財布は空っぽ。だが、その全てが確かに力に変わっていた。1Gの無駄もなかったのだ。", close: "空の財布を、店主は笑って受け取った。「いい買い物だった」と。", hint: "所持金を使い果たして勝つと…？" },
+    "S:plain-win": { title: "ただの水と勝った者", body: "泉の水は、ただの水だった。それでも勇者は勝った。つまりこれは、実力である。", close: "泉の水は、ただの水だった。その事実は、勇者の強さを少しも減らさなかった。", hint: "ただの水を飲んで、それでも勝つと…？" },
+    "S:self-reliant": { title: "誰にも頼らなかった勝利", body: "教会の加護も、泉の恵みも借りなかった。商店の品と自分の足だけで、世界を救った。", close: "誰の助けも借りなかった。だから帰り道も、一人だった。それでいい、と勇者は思った。", hint: "加護も泉もなしで勝つと…？" },
+    "S:crit-finish": { title: "会心の一撃", body: "最後の一撃は、ひときわ重く、鋭く決まった。会心の一撃が、魔王にとどめを刺したのだ。", close: "その一撃の話は、村で今も語られる。語るたびに、少しずつ大げさになっていく。", hint: "会心の一撃でとどめを刺すと…？" },
+    "S:no-prep": { title: "無謀な一歩", body: "何の準備もなく、勇者は一歩前に進んだ。その先にあったのは、一瞬の終わりだった。……次は、まず右を向こう。", close: "次は、まず右を向こう。村の子供でも知っている順番だ。", hint: "何も準備せずに一歩進むと…？" },
+    "S:so-close": { title: "あと一撃だった", body: "魔王の命は、あと僅かだった。あと一撃。あと一歩の準備があれば、その一撃は届いただろう。", close: "あと一撃。その一撃の分だけ、村の夜は長くなった。", hint: "魔王をあと一撃まで追い詰めて倒れると…？" },
+    "S:plain-lose": { title: "ただの水の味", body: "泉の水は、ただの水だった。そして勇者は倒れた。敗因は水ではない。だが、思い出すのはあの水の味である。", close: "水の味は覚えている。負けた理由は、それだけではないはずなのに。", hint: "ただの水を飲んで、善戦の末に倒れると…？" },
+    "S:book-throw": { tone: "gag", title: "黒い書は、こう使う", body: "開戦早々、勇者は黒い書を魔王の顔面に投げつけた。本は重く、分厚く、よく当たった。読むための本で、人は殴れる。魔王はその事実に、一番動揺していた。", close: "店主は後日、静かに言った。「だから読むなと言ったんです。……投げろとは、言ってませんが」", hint: "黒い書を買って、読まずに戦うと…？" },
+    "S:invite": { tone: "gag", title: "魔王、仲間に加わる", body: "「仲間にならないか」。その一言に、魔王は少し照れた。作法として戦いはしたが、心はもう半分こちら側だった。勝敗が決まった後、二人は普通に握手をした。", close: "今、魔王の席は空席である。履歴書を持ってくる者は、まだいない。", hint: "魔王を仲間に誘ってから勝つと…？" },
+    "S:name": { tone: "gag", title: "魔王の名前", body: "魔王の名前は「まお」だった。言い伝えでは、名を聞いた者は恐ろしい目に遭うという。確かに遭った。笑いをこらえる、恐ろしい目に。", close: "以来、村の子供たちは鬼ごっこで「まお」の役を取り合うようになった。強いからだそうだ。", hint: "魔王の名前を聞いてから勝つと…？" },
+    "S:stone": { tone: "gag", title: "泉の精霊は見ていた", body: "小石を投げた泉。その水で戦い、勇者は勝った。だが戦いの間ずっと、水面の向こうから、冷たい視線を感じていた気がする。", close: "泉の水は今も少し濁っている。精霊の機嫌は、まだ直っていないらしい。", hint: "泉に小石を投げてから勝つと…？" },
+    "S:book-master": { title: "書に生きる者", body: "剣を持たない勇者の戦いは、静かだった。ページがめくれるたび、魔法が魔王を削る。最後のページを閉じた時、戦いは終わっていた。", close: "剣を持たなかった手は、今、村の子供たちに文字を教えている。", hint: "魔法の書を何度も唱えて勝つと…？" },
+    "D:silent-hero": { tone: "dep", title: "誰も知らない勝利", body: "祈りも借りず、水も飲まず、誰にも相談せず、勇者は世界を救った。村に帰っても、誰もそのことを知らない。勇者も、言わなかった。", close: "勝った夜、勇者はいつもの店でいつもの夕食を食べた。誰も、何も、気づかなかった。", hint: "加護も泉も話しかけもなしで勝つと…？" },
+    "D:unseen": { tone: "dep", title: "届かなかった報告", body: "誰の助けも借りず、勇者は善戦した。あと少しだった。だが、その「あと少し」を知る者は、門の向こうに一人もいない。", close: "村では今も、勇者は「旅の途中」ということになっている。訂正する者は、もういない。", hint: "誰にも頼らず善戦して倒れると…？" },
+    "H:dark-win": { tone: "horror", title: "勝者の目", body: "黒い書の知識で、勇者は勝った。魔王は倒れ、世界は救われた。帰り道、勇者は店の窓ガラスに映る自分を見た。", close: "窓の中の勇者は、こちらより半拍遅れて、瞬きをした。", hint: "読んではいけない書を、読んでしまった者へ。" },
+    "H:dark-lose": { tone: "horror", title: "貸し出された本", body: "黒い書を読んだ勇者は、倒れた。知識は力にならなかった。いや、力にはなった。使う側が、逆だっただけだ。", close: "商店の棚の奥では今夜も、貸し出し中の本が一冊、戻ってくるのを待っている。", red: "ページは、まだ　めくれています", hint: "読んではいけない書を、読んでしまった者へ。" },
+    "H:reflection": { tone: "horror", title: "水面の順番", body: "泉をのぞいた時、水面の勇者はこちらを見上げていた。戦いに敗れた今、その意味が少しだけ分かる。水面の勇者は、先に沈んだのだ。順番を、教えてくれていたのだ。", close: "水面の勇者は、今もこちらを見上げている。水の底から。", hint: "のぞいてはいけない水面を、のぞいた者へ。" },
+    "H:grabbed": { tone: "horror", title: "水かさ", body: "泉の底で掴まれた腕は、戦いの間ずっと重かった。何かが、ずっと、ついてきていた。倒れる瞬間だけ、その重さがすっと消えた。", close: "泉の水かさは、あの日より少しだけ増えている。", hint: "入れてはいけない場所に、手を入れた者へ。" },
+    "H:church": { tone: "horror", title: "出席簿", body: "祭壇の裏で見たものは、戦いの間も目蓋の裏にあった。祈りは届いた。だが、届いた先が、神だったかどうかは分からない。", close: "教会の出席簿には、今も勇者の名前が残っている。毎週、字が少しずつ滲んでいる。", hint: "見てはいけない場所を、見てしまった者へ。" },
+    "H:truth": { tone: "horror", title: "記録の外", body: "本を読み、名を聞き、水面をのぞいた。集まった断片は、一つの形になった。魔王は、門の前に立っていたのではない。", close: "門の前に立っていたのは、ずっと、――", red: "足音は、ずっと　二つ　あった", hint: "三つの「いけない」を、全部やった者へ。" }
   };
 
   function endingInfo(id) {
-    if (SPECIALS[id]) return { title: SPECIALS[id].title, body: SPECIALS[id].body, hint: SPECIALS[id].hint, kind: "特殊" };
+    if (SPECIALS[id]) {
+      var sp = SPECIALS[id];
+      var kind = id.charAt(0) === "H" ? "ホラー" : id.charAt(0) === "D" ? "鬱" : (sp.tone === "gag" ? "ギャグ" : "特殊");
+      return { title: sp.title, body: sp.body + (sp.close ? " " + sp.close : ""), close: sp.close || "", red: sp.red || "", hint: sp.hint, kind: kind, tone: sp.tone || (id.charAt(0) === "H" ? "horror" : id.charAt(0) === "D" ? "dep" : null) };
+    }
     var p = id.split(":");
     if (p[0] === "W") {
-      var w = W_WEAPON[p[1]], h = W_HP[p[2]], t = W_TURN[p[3]], b = BLESS_TXT[p[4]], s = SPRING_TXT[p[5]];
+      // 新形式: W:武器:HP帯:加護有無:泉 / 旧形式(v1): W:武器:HP帯:ターン帯:加護:泉
+      var w = W_WEAPON[p[1]], h = W_HP[p[2]];
+      var t, b, s, springKey;
+      if (p.length >= 6) { t = W_TURN[p[3]]; b = BLESS_TXT[p[4]]; springKey = p[5]; }
+      else { t = W_TURN.normal; b = BLESS_TXT[p[3]]; springKey = p[4]; }
+      s = SPRING_TXT[springKey] || SPRING_TXT.none;
       var title = (t.adj + h.adj + w.core + b.suffix).replace(/^の/, "");
-      var body = [w.text, h.text, t.text, b.text, s.text].filter(Boolean).join("");
-      var hint = w.name + "で、" + b.name + "、" + (p[5] === "none" ? "泉には行かず" : s.name) + "、" + (p[2] === "full" ? "無傷で" : p[2] === "miracle" ? "ギリギリで" : "戦って") + "勝つと…？";
-      return { title: title, body: body, hint: hint, kind: "勝利" };
+      var body = [w.text, h.text, t.text, b.text, s.text].filter(Boolean).join("") + " " + pickById(WIN_CLOSE, id);
+      var hint = w.name + "で、" + b.name + "、" + (springKey === "none" ? "泉には行かず" : s.name) + "、" + (p[2] === "full" || p[2] === "high" ? "余裕を持って" : p[2] === "miracle" ? "ギリギリで" : "戦って") + "勝つと…？";
+      return { title: title, body: body, hint: hint, kind: "勝利", tone: null };
     }
-    var c = L_CAUSE[p[1]], lw = W_WEAPON[p[2]], lb = BLESS_TXT[p[3]], ls = SPRING_TXT[p[4]];
+    // 新形式: L:死因:武器:加護有無:泉有無 / 旧形式(v1): L:死因:武器:加護:泉:残金帯
+    var c = L_CAUSE[p[1]], lw = W_WEAPON[p[2]], lb = BLESS_TXT[p[3]], ls = SPRING_TXT[p[4]] || SPRING_TXT.none;
     var ltitle = c.adj + "の" + lw.core + lb.suffix;
-    var lbody = [c.text, lw.text.replace("勝った", "挑んだ"), lb.text, ls.text, L_GOLD[p[5]]].filter(Boolean).join("");
+    var lbody = [c.text, lw.text.replace("勝った", "挑んだ"), lb.text, ls.text, p[5] ? L_GOLD[p[5]] : ""].filter(Boolean).join("") + " " + pickById(LOSE_CLOSE, id);
     var lhint = lw.name + "で挑み、" + c.adj + "に終わると…？";
-    return { title: ltitle, body: lbody, hint: lhint, kind: "敗北" };
+    return { title: ltitle, body: lbody, hint: lhint, kind: "敗北", tone: null };
   }
 
   /* ---------- 画面遷移 ---------- */
@@ -151,12 +205,18 @@
   var run = null;
   var selectedFacility = "gate";
   function newRun() {
-    run = { items: [], blessing: null, spring: null, springVisited: false, spent: 0, ap: L.START_AP, gold: L.START_GOLD, counted: false };
+    run = {
+      items: [], blessing: null, spring: null, springVisited: false, springAction: null, springText: "",
+      spent: 0, ap: L.START_AP, gold: L.START_GOLD, counted: false,
+      flags: {}, darkConfirm: false, darkDecided: false, peeked: false, peekText: "",
+      talkText: "", lastShopLine: ""
+    };
     selectedFacility = "gate";
   }
-  function curStats() {
-    return L.computeStats({ items: run.items, blessing: run.blessing, spring: run.spring, springVisited: run.springVisited, spent: run.spent });
+  function curState() {
+    return { items: run.items.slice(), blessing: run.blessing, spring: run.spring, springVisited: run.springVisited, spent: run.spent, flags: Object.assign({}, run.flags) };
   }
+  function curStats() { return L.computeStats(curState()); }
   function renderPrep() {
     var s = curStats();
     $("prep-status").innerHTML =
@@ -167,7 +227,13 @@
       "<span>🛡️ 防御 <b>" + s.def + "</b></span>";
     var icons = run.items.map(function (id) { var it = L.itemById(id); return "<img class='px' src='assets/img/" + it.img + ".png' title='" + it.name + "'>"; }).join("");
     if (run.blessing) { var bl = L.BLESSINGS.filter(function (b) { return b.id === run.blessing; })[0]; icons += "<img class='px' src='assets/img/" + bl.img + ".png' title='" + bl.name + "'>"; }
-    if (run.spring) { icons += "<span style='font-size:.8rem;color:#9fd8f0;'>💧" + (run.spring === "power" ? "力の水" : run.spring === "life" ? "命の水" : "ただの水") + "</span>"; }
+    if (run.items.indexOf("dark_book") >= 0) icons += "<span style='font-size:.8rem;color:#c9a0f0;'>📕黒い書" + (run.flags.readDark ? "（読んだ）" : run.darkDecided ? "（読まない）" : "（未読）") + "</span>";
+    if (run.flags.charm) icons += "<span style='font-size:.8rem;color:#f8d064;'>🧿古いお守り</span>";
+    if (run.springVisited) {
+      var lab = run.spring === "power" ? "力の水" : run.spring === "life" ? "命の水" : run.spring === "plain" ? "ただの水" :
+        run.springAction === "peek" ? "のぞいてしまった" : run.springAction === "reach-bad" ? "掴まれた" : "泉";
+      icons += "<span style='font-size:.8rem;color:#9fd8f0;'>💧" + lab + "</span>";
+    }
     $("prep-items").innerHTML = icons || "<span style='font-size:.8rem;color:#8d84ad;'>まだ何も持っていない</span>";
 
     var cells = [
@@ -193,79 +259,197 @@
   function renderFacility() {
     var p = $("facility-panel");
     if (selectedFacility === "gate") {
-      p.innerHTML = "<h3>👹 ボスの門（前）</h3>" +
-        "<p>門の先にいるのは <b>" + L.BOSS.name + "</b>。HP " + L.BOSS.hp + "／攻撃 " + L.BOSS.atk + "／弱点は <b>炎</b>。</p>" +
-        "<p class='iq-howto'>準備ができたら、下のボタンで一歩前に進もう。まだなら、周りの施設を回って準備を整えること。</p>";
+      var html = "<h3>👹 ボスの門（前）</h3>" +
+        "<p>門の先にいるのは <b>" + L.BOSS.name + "</b>。HP " + L.BOSS.hp + "／攻撃 " + L.BOSS.atk + "／弱点は <b>炎</b>、<b>氷は効きにくい</b>。</p>" +
+        "<p class='iq-howto'>店主の噂では、魔王もまた「一歩しか進めない」呪いにかかっているらしい。だから彼は、ずっと門の前に立っている。</p>" +
+        "<div style='display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;'>" +
+        "<button class='iq-btn sub' data-talk='ask'>💬 なぜ一歩先にいるのか聞く</button>" +
+        "<button class='iq-btn sub' data-talk='invite'>🤝 仲間に誘う</button>" +
+        "<button class='iq-btn sub' data-talk='name'>⚠ 名前を聞く（古い言い伝えでは、魔王の名を聞いてはいけない）</button>" +
+        "</div>";
+      if (run.talkText) html += "<p class='iq-talk'>" + run.talkText + "</p>";
+      p.innerHTML = html;
+      Array.prototype.forEach.call(p.querySelectorAll("[data-talk]"), function (el) {
+        el.addEventListener("click", function () {
+          var k = el.getAttribute("data-talk");
+          run.flags.talked = true;
+          if (k === "ask") {
+            run.talkText = "魔王「なぜ一歩先か、だと？ ……俺もだ。俺も、一歩しか進めない。門のこちら側に、ずっと立っている。お前が来るのを、な」";
+          } else if (k === "invite") {
+            run.flags.invite = true;
+            run.talkText = "魔王「仲間……？ ふ、ふむ。悪い気はしない。だが、試しに戦ってからだ。それが作法というものだ」（照れている。初手は外してくれそうだ）";
+          } else if (k === "name") {
+            run.flags.nameAsked = true;
+            run.talkText = "魔王「名を聞くのか。……いいだろう。俺の名は――『まお』だ」　言い伝えの警告は、いったい何だったのだろう。";
+            SND.dark();
+          }
+          SND.select(); renderPrep();
+        });
+      });
       return;
     }
     if (selectedFacility === "shop") {
-      var html = "<h3>🪙 商店（右）― 1回の買い物で行動力1</h3><div class='iq-shop-grid'>";
+      var html2 = "<h3>🪙 商店（右）― 1回の買い物で行動力1</h3>";
+      if (run.lastShopLine) html2 += "<p class='iq-talk'>" + run.lastShopLine + "</p>";
+      html2 += "<div class='iq-shop-grid'>";
       L.SHOP_ITEMS.forEach(function (it) {
         var owned = run.items.indexOf(it.id) >= 0;
         var hasWeapon = run.items.some(function (id) { var x = L.itemById(id); return x && x.kind === "weapon"; });
         var cant = !owned && (run.gold < it.price || run.ap <= 0 || (it.kind === "weapon" && hasWeapon));
         var note = owned ? "所持中" : (it.kind === "weapon" && hasWeapon) ? "武器は1つだけ" : (run.gold < it.price ? "お金が足りない" : (run.ap <= 0 ? "行動力がない" : "購入する"));
-        html += "<div class='iq-item" + (owned ? " owned" : "") + "'><img class='px' src='assets/img/" + it.img + ".png'>" +
+        html2 += "<div class='iq-item" + (owned ? " owned" : "") + "'><img class='px' src='assets/img/" + it.img + ".png'>" +
           "<div class='nm'>" + it.name + "</div><div class='ds'>" + it.desc + "</div>" +
           "<div class='pr'>" + it.price + " G</div>" +
           "<button class='iq-btn' data-buy='" + it.id + "'" + (owned || cant ? " disabled" : "") + ">" + note + "</button></div>";
       });
-      p.innerHTML = html + "</div>";
+      html2 += "</div>";
+      // 黒い書を読んだかどうかの選択（買った直後から表示）
+      if (run.items.indexOf("dark_book") >= 0 && !run.darkDecided) {
+        html2 += "<div class='iq-darkbox'><p>📕 <b>黒い書</b>が手の中にある。店主は言った。「読むな。絶対に読むな」<br>だが、知識は力だ。読めば強くなれるかもしれない。――読む？</p>";
+        if (!run.darkConfirm) {
+          html2 += "<div style='display:flex;gap:6px;flex-wrap:wrap;'><button class='iq-btn sub' id='btn-dark-read'>⚠ 読む（やめておけ、と言われている）</button>" +
+            "<button class='iq-btn sub' id='btn-dark-skip'>読まない（戦いで投げつける）</button></div>";
+        } else {
+          html2 += "<p class='iq-warn'>本当に読む？ 店主も、神父も、古い言い伝えも、みんな止めている。それでも読むなら、それはあなたの意思だ。</p>" +
+            "<div style='display:flex;gap:6px;flex-wrap:wrap;'><button class='iq-btn sub' id='btn-dark-read2'>それでも読む</button>" +
+            "<button class='iq-btn sub' id='btn-dark-skip'>やっぱりやめる</button></div>";
+        }
+        html2 += "</div>";
+      }
+      p.innerHTML = html2;
       Array.prototype.forEach.call(p.querySelectorAll("[data-buy]"), function (el) {
         el.addEventListener("click", function () {
           var it = L.itemById(el.getAttribute("data-buy"));
           run.items.push(it.id); run.gold -= it.price; run.spent += it.price; run.ap -= 1;
+          run.lastShopLine = it.shop || "";
           recordItem("item:" + it.id); SND.buy(); renderPrep();
         });
       });
+      var dr = $("btn-dark-read"), ds = $("btn-dark-skip"), dr2 = $("btn-dark-read2");
+      if (dr) dr.addEventListener("click", function () { run.darkConfirm = true; SND.dark(); renderPrep(); });
+      if (dr2) dr2.addEventListener("click", function () {
+        run.flags.readDark = true; run.darkDecided = true;
+        run.lastShopLine = "店主「……読んだのか。ああ、読んだんだな。もう、こちらからは以上だ」";
+        SND.dark(); renderPrep();
+      });
+      if (ds) ds.addEventListener("click", function () { run.darkDecided = true; run.darkConfirm = false; SND.select(); renderPrep(); });
       return;
     }
     if (selectedFacility === "church") {
+      var html3 = "<h3>⛪ 教会（後ろ）</h3>";
       if (run.blessing) {
         var cur = L.BLESSINGS.filter(function (b) { return b.id === run.blessing; })[0];
-        p.innerHTML = "<h3>⛪ 教会（後ろ）</h3><p>あなたはすでに <b>" + cur.name + "</b> を受けている。加護は1つだけだ。</p>";
-        return;
+        html3 += "<p>あなたはすでに <b>" + cur.name + "</b> を受けている。加護は1つだけだ。</p><p class='iq-talk'>" + cur.line + "</p>";
+      } else {
+        html3 += "<p class='iq-howto'>神父「祈りは一つだけ授けましょう。よく選んでください」</p><div class='iq-shop-grid'>";
+        L.BLESSINGS.forEach(function (b) {
+          html3 += "<div class='iq-item'><img class='px' src='assets/img/" + b.img + ".png'>" +
+            "<div class='nm'>" + b.name + "</div><div class='ds'>" + b.desc + "</div>" +
+            "<button class='iq-btn' data-bless='" + b.id + "'" + (run.ap <= 0 ? " disabled" : "") + ">" + (run.ap <= 0 ? "行動力がない" : "祈りを受ける") + "</button></div>";
+        });
+        html3 += "</div>";
       }
-      var html2 = "<h3>⛪ 教会（後ろ）― 加護は1つだけ・行動力1</h3><div class='iq-shop-grid'>";
-      L.BLESSINGS.forEach(function (b) {
-        html2 += "<div class='iq-item'><img class='px' src='assets/img/" + b.img + ".png'>" +
-          "<div class='nm'>" + b.name + "</div><div class='ds'>" + b.desc + "</div>" +
-          "<button class='iq-btn' data-bless='" + b.id + "'" + (run.ap <= 0 ? " disabled" : "") + ">" + (run.ap <= 0 ? "行動力がない" : "祈りを受ける") + "</button></div>";
-      });
-      p.innerHTML = html2 + "</div>";
+      if (!run.peeked) {
+        html3 += "<div class='iq-darkbox'><p>祭壇の裏側が、少しだけ気になる。神父は静かに言った。「そこは、見てはいけません」</p>" +
+          "<button class='iq-btn sub' id='btn-peek'>⚠ 祭壇の裏をのぞく（見てはいけない、と言われている）</button></div>";
+      } else if (run.peekText) {
+        html3 += "<p class='iq-talk'>" + run.peekText + "</p>";
+      }
+      p.innerHTML = html3;
       Array.prototype.forEach.call(p.querySelectorAll("[data-bless]"), function (el) {
         el.addEventListener("click", function () {
           run.blessing = el.getAttribute("data-bless"); run.ap -= 1;
           recordItem("bless:" + run.blessing); SND.bless(); renderPrep();
         });
       });
+      var pk = $("btn-peek");
+      if (pk) pk.addEventListener("click", function () {
+        run.peeked = true;
+        if (Math.random() < 0.5) {
+          run.flags.charm = true;
+          run.peekText = "祭壇の裏には、古いお守りが落ちていた。誰のかは分からない。拾うと、防御が少し上がった気がした。神父は、見ないふりをした。";
+          SND.bless();
+        } else {
+          run.flags.peekedBad = true;
+          run.peekText = "祭壇の裏には、目があった。……いや、何もなかった。何も、なかったはずだ。神父はもう、何も言わなかった。";
+          SND.dark();
+        }
+        renderPrep();
+      });
       return;
     }
     // spring
     if (run.springVisited) {
-      var res = run.spring === "power" ? "力の水（攻撃+5）" : run.spring === "life" ? "命の水（HP+30）" : "ただの水（……何も起きなかった）";
-      p.innerHTML = "<h3>💧 ふしぎな泉（左）</h3><p>あなたが飲んだのは <b>" + res + "</b> だった。泉はもう静かだ。</p>";
+      var img = run.springAction === "peek" ? "spring_horror" : "spring";
+      p.innerHTML = "<h3>💧 ふしぎな泉（左）</h3><div class='iq-center'><img class='px' src='assets/img/" + img + ".png' style='width:56px;height:56px;'></div><p>" + run.springText + "</p>";
       return;
     }
-    p.innerHTML = "<h3>💧 ふしぎな泉（左）― 行動力1・ギャンブル</h3>" +
-      "<p>何が出るかは飲んでみるまで分からない。力の水か、命の水か、それとも……ただの水か。無料だが、行動力は使う。</p>" +
-      "<button class='iq-btn' id='btn-drink'" + (run.ap <= 0 ? " disabled" : "") + ">💧 泉の水を飲む</button>";
+    var whispers = [
+      "水面が、かすかに揺れている。風はない。",
+      "近づくと、水の匂いがした。雨の前の、土の匂いだ。",
+      "水面に映る空は、こちらの空より少しだけ暗い。"
+    ];
+    var whisper = whispers[Math.floor(Math.random() * whispers.length)];
+    p.innerHTML = "<h3>💧 ふしぎな泉（左）― 行動力1・泉でできるのは、どれか1つだけ</h3>" +
+      "<p class='iq-howto'>" + whisper + "</p>" +
+      "<div style='display:flex;flex-direction:column;gap:6px;'>" +
+      "<button class='iq-btn' id='btn-drink'" + (run.ap <= 0 ? " disabled" : "") + ">💧 泉の水を飲む（何が出るかはお楽しみ）</button>" +
+      "<button class='iq-btn sub' id='btn-stone'" + (run.ap <= 0 ? " disabled" : "") + ">🪨 小石を投げてみる（精霊が怒るかもしれない）</button>" +
+      "<button class='iq-btn sub' id='btn-peek-spring'" + (run.ap <= 0 ? " disabled" : "") + ">⚠ 水面をのぞきこむ（のぞいてはいけない、と看板に書いてある）</button>" +
+      "<button class='iq-btn sub' id='btn-reach'" + (run.ap <= 0 ? " disabled" : "") + ">⚠ 底に手を入れる（何か沈んでいる。何か、いるかもしれない）</button>" +
+      "</div>";
+    function springDone(action, text, snd) {
+      run.springVisited = true; run.springAction = action; run.springText = text; run.ap -= 1;
+      if (snd) snd(); renderPrep();
+    }
     var d = $("btn-drink");
     if (d) d.addEventListener("click", function () {
       var r = Math.random(), acc = 0, out = L.SPRING_OUTCOMES[0];
       for (var i = 0; i < L.SPRING_OUTCOMES.length; i++) { acc += L.SPRING_OUTCOMES[i].rate; if (r < acc) { out = L.SPRING_OUTCOMES[i]; break; } }
-      run.spring = out.id; run.springVisited = true; run.ap -= 1;
-      recordItem("spring:" + out.id); SND.spring(); renderPrep();
+      run.spring = out.id;
+      recordItem("spring:" + out.id);
+      springDone("drink", "あなたが飲んだのは <b>" + (out.id === "power" ? "力の水（攻撃+5）" : out.id === "life" ? "命の水（HP+30）" : "ただの水（……何も起きなかった）") + "</b> だった。泉はもう静かだ。", SND.spring);
+    });
+    var stn = $("btn-stone");
+    if (stn) stn.addEventListener("click", function () {
+      run.flags.stone = true; run.spring = "plain";
+      recordItem("spring:plain");
+      springDone("stone", "小石は、ぽちゃん、と沈んだ。……水面が、露骨に不機嫌な波紋を広げた。飲んだ水は、ただの水だった。精霊の怒りのせいかもしれない。", SND.spring);
+    });
+    var pk2 = $("btn-peek-spring");
+    if (pk2) pk2.addEventListener("click", function () {
+      run.flags.reflection = true; run.spring = null;
+      springDone("peek", "水面に映る勇者は、こちらを見上げていた。あなたが瞬きをすると、水面の勇者は、瞬きをしなかった。……泉は、もう静かだ。", SND.dark);
+    });
+    var rch = $("btn-reach");
+    if (rch) rch.addEventListener("click", function () {
+      if (Math.random() < 0.5) {
+        run.spring = "power";
+        recordItem("spring:power");
+        springDone("reach-good", "底から、冷たい水の塊をすくい上げた。<b>力の水（攻撃+5）</b>だ。……今のは、誰かが手渡してくれたのだろうか。", SND.spring);
+      } else {
+        run.flags.grabbed = true; run.spring = null;
+        springDone("reach-bad", "底で、何かが指に触れた。冷たくて、指の形をしていた。慌てて手を引くと、腕には小さな手の形の痣が残っていた（HP-5）。", SND.dark);
+      }
     });
   }
 
   /* ---------- 戦闘 ---------- */
   var battleTimer = null;
+  function isHorrorRun() {
+    var f = run.flags;
+    return !!(f.readDark || f.reflection || f.peekedBad || f.grabbed);
+  }
   function startBattle() {
-    var st = { items: run.items.slice(), blessing: run.blessing, spring: run.spring, springVisited: run.springVisited, spent: run.spent };
+    var st = curState();
     var sum = L.simulateBattle(st, Math.random);
     if (!run.counted) { run.counted = true; rec.plays += 1; saveRec(); }
     SND.step();
+    var horror = isHorrorRun();
+    var bsec = $("screen-battle");
+    bsec.classList.toggle("horror", horror);
+    $("battle-boss").src = "assets/img/" + (horror ? "boss_horror" : "boss") + ".png";
+    $("battle-hero").src = "assets/img/" + (run.flags.readDark ? "hero_horror" : "hero") + ".png";
     show("screen-battle");
     var log = $("battle-log"); log.innerHTML = "";
     var heroHp = sum.maxHp, bossHp = L.BOSS.hp;
@@ -283,12 +467,18 @@
       log.appendChild(div); log.scrollTop = log.scrollHeight;
     }
     line("一歩前に進んだ！ " + L.BOSS.name + " が現れた！", "sys");
+    if (run.flags.readDark) line("魔王「その本を、読んだな。……ページの向こうからこちらを見ていたのは、お前だったか」", "sys");
+    else if (run.flags.nameAsked) line("魔王「名を聞いたな。なら、こちらも名乗らねばならない。――（聞き取れない音）」", "sys");
+    else if (run.flags.invite) line("魔王「……仲間、か。悪い気はしない。だが試させてもらう」", "sys");
+    else line("魔王「よく来た。だが、お前も一歩しか進めないのだろう？」", "sys");
     var idx = 0, finished = false;
     function finish() {
       if (finished) return; finished = true;
       if (battleTimer) { clearInterval(battleTimer); battleTimer = null; }
+      if (sum.win) line("魔王「……悪くない、一歩だった」", "sys");
       setTimeout(function () { showResult(sum, st); }, 700);
     }
+    var SPELL_TXT = { fire: "🔥 炎の書が開いた！炎魔法 18ダメージ！", ice: "❄ 氷の書が開いた！氷魔法 5ダメージ、魔王が凍りついた！", thunder: "⚡ 雷の書が開いた！雷魔法 7ダメージ！", heal: "📗 癒しの書が開いた！HPが回復した" };
     function stepEvent() {
       if (idx >= sum.events.length) { finish(); return; }
       var ev = sum.events[idx++];
@@ -298,6 +488,16 @@
         line("勇者の攻撃！" + (ev.fire ? "🔥" : "") + " " + ev.dmg + " のダメージ" + (ev.crit ? " <span class='crit'>会心の一撃！</span>" : ""), ev.crit ? "crit" : "");
         bossEl.classList.remove("anim-shake"); void bossEl.offsetWidth; bossEl.classList.add("anim-shake");
         if (ev.crit) SND.crit(); else SND.hit();
+      } else if (ev.type === "spell") {
+        if (ev.bossHp !== undefined) bossHp = ev.bossHp;
+        if (ev.hp !== undefined) heroHp = ev.hp;
+        line(SPELL_TXT[ev.spell] || "魔法が発動した", "good"); SND.spell();
+      } else if (ev.type === "poison") {
+        bossHp = ev.bossHp;
+        line("☠ 毒が回っている… " + ev.dmg + " ダメージ", "good");
+      } else if (ev.type === "book_throw") {
+        bossHp = ev.bossHp;
+        line("📕 黒い書を投げつけた！ " + ev.dmg + " のダメージ（魔王が一番驚いている）", "crit"); SND.crit();
       } else if (ev.type === "boss") {
         heroHp = ev.hp;
         line("魔王の攻撃！ " + ev.dmg + " のダメージを受けた", "hurt");
@@ -305,6 +505,12 @@
         SND.hurt();
       } else if (ev.type === "smoke") {
         line("煙幕で魔王の攻撃が外れた！", "good");
+      } else if (ev.type === "freeze") {
+        line("❄ 魔王は凍りついて動けない！", "good");
+      } else if (ev.type === "invite") {
+        line("魔王は照れて、攻撃が空を切った", "good");
+      } else if (ev.type === "evade") {
+        line("💨 疾風のブーツ！ 攻撃をかわした！", "good");
       } else if (ev.type === "life_save") {
         line("✨ 命の加護が発動！ HP1で踏みとどまった！", "good"); SND.heal();
       } else if (ev.type === "potion") {
@@ -315,7 +521,7 @@
       setBars();
       if (idx >= sum.events.length) finish();
     }
-    battleTimer = setInterval(stepEvent, 620);
+    battleTimer = setInterval(stepEvent, horror ? 950 : 620);
     $("btn-skip").onclick = function () {
       if (battleTimer) { clearInterval(battleTimer); battleTimer = null; }
       while (idx < sum.events.length) stepEvent();
@@ -325,7 +531,26 @@
 
   /* ---------- 結果 ---------- */
   var lastResult = null;
+  var horrorTimers = [];
+  function clearHorror() {
+    horrorTimers.forEach(function (t) { clearTimeout(t); });
+    horrorTimers = [];
+    var rs = $("screen-result");
+    rs.classList.remove("h-strip", "h-mono", "h-decay");
+    $("horror-stage").style.display = "none";
+    $("result-btns").style.opacity = "";
+    $("result-btns").style.pointerEvents = "";
+    ["result-stats", "result-eval", "result-progress", "result-banner"].forEach(function (id) { $(id).classList.remove("fadeout"); });
+  }
+  function later(fn, ms) { horrorTimers.push(setTimeout(fn, ms)); }
+  function horrorPattern(id) {
+    if (id === "H:truth" || id === "H:dark-lose") return "strip";
+    if (id === "H:reflection" || id === "H:grabbed") return "mono";
+    if (id === "H:church" || id === "H:dark-win") return "decay";
+    return null;
+  }
   function showResult(sum, st) {
+    clearHorror();
     var endingId = L.resolveEnding(sum, st);
     var info = endingInfo(endingId);
     var isNew = !rec.endings[endingId];
@@ -333,7 +558,8 @@
     if (sum.win) rec.wins += 1; else rec.losses += 1;
     saveRec();
     lastResult = { sum: sum, st: st, endingId: endingId, info: info };
-    if (sum.win) SND.win(); else SND.lose();
+    var pat = horrorPattern(endingId);
+    if (pat) SND.dark(); else if (sum.win) SND.win(); else SND.lose();
     $("result-banner").textContent = sum.win ? "🎉 魔王を倒した！世界は救われた" : "💀 ゲームオーバー";
     $("result-ending-title").innerHTML = "「" + info.title + "」" + (isNew ? "<span class='iq-new'>NEW!</span>" : "");
     $("result-ending-body").textContent = info.body;
@@ -346,11 +572,69 @@
     $("result-progress").textContent = "エンディング図鑑：" + foundEndingsCount() + "／" + totalEndings() + " 種" + (isNew ? "（新しい結末を発見！）" : "");
     $("share-msg").textContent = "";
     show("screen-result");
+    if (pat) applyHorrorResult(pat, endingId, info);
     if (window.cpTrack) window.cpTrack("ending", { id: endingId });
   }
+  function typeSegments(el, body, interval) {
+    var segs = body.split("。").filter(function (s) { return s.trim(); }).map(function (s) { return s + "。"; });
+    el.textContent = "";
+    segs.forEach(function (seg, i) {
+      later(function () { el.textContent += (i ? "" : "") + seg; }, i * interval);
+    });
+    return segs.length * interval;
+  }
+  function applyHorrorResult(pat, endingId, info) {
+    var rs = $("screen-result");
+    var stage = $("horror-stage");
+    if (pat === "strip") {
+      rs.classList.add("h-strip");
+      stage.style.display = "block";
+      $("horror-img").style.display = "none";
+      var txt = $("horror-text"); txt.innerHTML = "";
+      var segs = info.body.split("。").filter(function (s) { return s.trim(); });
+      if (endingId === "H:truth") segs.push("記録を確認した。帳面の挑戦回数は " + (rec.plays + 1) + " 回になっていた。戦ったのは " + rec.plays + " 回のはずなのに");
+      var i = 0;
+      segs.forEach(function (seg) {
+        later(function () {
+          var d = document.createElement("div");
+          d.textContent = seg + "。";
+          txt.appendChild(d);
+        }, 600 + (i++) * 1150);
+      });
+      var total = 600 + segs.length * 1150;
+      later(function () { $("horror-red").textContent = info.red || ""; }, total + 900);
+      $("result-btns").style.opacity = "0";
+      $("result-btns").style.pointerEvents = "none";
+      later(function () {
+        $("result-btns").style.opacity = "0.85";
+        $("result-btns").style.pointerEvents = "";
+      }, total + 3400);
+    } else if (pat === "mono") {
+      rs.classList.add("h-mono");
+      stage.style.display = "block";
+      var img = $("horror-img");
+      img.style.display = "block";
+      img.src = "assets/img/" + (endingId === "H:reflection" ? "spring_horror" : "hero_horror") + ".png";
+      $("horror-text").innerHTML = "";
+      $("horror-red").textContent = "";
+      typeSegments($("result-ending-body"), info.body, 1050);
+    } else if (pat === "decay") {
+      rs.classList.add("h-decay");
+      var order = ["result-stats", "result-eval", "result-progress", "result-banner"];
+      order.forEach(function (id, i2) {
+        later(function () { $(id).classList.add("fadeout"); }, 1200 + i2 * 1300);
+      });
+    }
+  }
   function evaluate(sum, st) {
+    var f = st.flags || {};
+    if (f.readDark) {
+      return sum.win ? "黒い書の知識が勝敗を分けた。……代償は、まだ払い終わっていない気がする。" : "店主の忠告は正しかった。読む前に、まず剣を買うべきだった。";
+    }
     if (sum.win) {
       if (sum.lifeUsed) return "命の加護が勝敗を分けた。祈っておいて正解だった。";
+      if (sum.bookThrowUsed) return "黒い書の投擲が効いた。あれは本来、読むものだったはずだ。";
+      if (sum.spellsCast >= 2) return "魔法の書が戦いを支えた。剣だけが準備じゃない。";
       if (sum.potionUsed) return "回復薬が勝敗を分けた。あの30Gは無駄じゃなかった。";
       if (st.items.indexOf("flame_sword") >= 0) return "炎の剣が弱点を突いたのが大きかった。";
       if (sum.remainHp >= sum.maxHp * 0.7) return "守りを固めた準備が実を結んだ。文句なしの勝ち方。";
@@ -380,12 +664,12 @@
     }).join("");
     var ids = CATALOG.slice();
     Object.keys(rec.endings).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
-    var groups = { "勝利": [], "敗北": [], "特殊": [] };
-    ids.forEach(function (id) { var inf = endingInfo(id); groups[inf.kind].push({ id: id, info: inf, got: !!rec.endings[id] }); });
+    var groups = { "ホラー": [], "特殊": [], "ギャグ": [], "鬱": [], "勝利": [], "敗北": [] };
+    ids.forEach(function (id) { var inf = endingInfo(id); if (!groups[inf.kind]) groups[inf.kind] = []; groups[inf.kind].push({ id: id, info: inf, got: !!rec.endings[id] }); });
     $("zukan-endings-count").textContent = "（" + foundEndingsCount() + "／" + totalEndings() + " 種）";
     var html = "";
-    ["特殊", "勝利", "敗北"].forEach(function (g) {
-      if (!groups[g].length) return;
+    ["ホラー", "特殊", "ギャグ", "鬱", "勝利", "敗北"].forEach(function (g) {
+      if (!groups[g] || !groups[g].length) return;
       html += "<div style='margin:8px 0 2px;font-weight:700;color:var(--iq-gold);'>" + g + "エンディング（" + groups[g].filter(function (e) { return e.got; }).length + "／" + groups[g].length + "）</div>";
       html += groups[g].map(function (e) {
         return e.got
@@ -400,10 +684,10 @@
   $("btn-start").addEventListener("click", function () { SND.select(); newRun(); renderPrep(); show("screen-prep"); });
   $("btn-prep-back").addEventListener("click", function () { renderTitle(); show("screen-title"); });
   $("btn-step").addEventListener("click", startBattle);
-  $("btn-retry").addEventListener("click", function () { newRun(); renderPrep(); show("screen-prep"); });
-  $("btn-result-title").addEventListener("click", function () { renderTitle(); show("screen-title"); });
+  $("btn-retry").addEventListener("click", function () { clearHorror(); newRun(); renderPrep(); show("screen-prep"); });
+  $("btn-result-title").addEventListener("click", function () { clearHorror(); renderTitle(); show("screen-title"); });
   $("btn-zukan").addEventListener("click", function () { renderZukan(); show("screen-zukan"); });
-  $("btn-result-zukan").addEventListener("click", function () { renderZukan(); show("screen-zukan"); });
+  $("btn-result-zukan").addEventListener("click", function () { clearHorror(); renderZukan(); show("screen-zukan"); });
   $("btn-zukan-back").addEventListener("click", function () { renderTitle(); show(lastScreen); });
   $("btn-sound").addEventListener("click", function () {
     soundOn = !soundOn;

@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>一歩クエスト | あそびば</title>
-<meta name="description" content="一歩しか進めないRPG。右は商店、後ろは教会、左はふしぎな泉。限られた準備で一歩前に進み、魔王に挑め。エンディングは160種類。">
+<meta name="description" content="一歩しか進めないRPG。右は商店、後ろは教会、左はふしぎな泉。限られた準備で一歩前に進み、魔王に挑め。エンディングは83種類。">
 <meta property="og:title" content="一歩クエスト">
-<meta property="og:description" content="一歩しか進めないRPG。準備力が明暗を分ける。エンディングは160種類。">
+<meta property="og:description" content="一歩しか進めないRPG。準備力が明暗を分ける。エンディングは83種類。">
 <link rel="stylesheet" href="assets/common.css">
 <script src="assets/analytics.js"></script>
 <style>
@@ -81,6 +81,30 @@
   .screen.on { display:block; }
   .iq-howto { font-size:.88rem; color:#c9c0e4; }
   .iq-howto li { margin:3px 0; }
+  .iq-talk { background:#191426; border-left:3px solid var(--iq-gold); border-radius:6px; padding:8px 10px; font-size:.88rem; color:#e8e2f2; margin-top:8px; }
+  .iq-darkbox { background:#171021; border:1px dashed #7a4d8f; border-radius:10px; padding:10px 12px; margin-top:10px; font-size:.88rem; }
+  .iq-warn { color:#ff9a8a; font-weight:700; }
+  /* 戦闘ホラー色調 */
+  #screen-battle.horror { background:#160609; border-radius:12px; }
+  #screen-battle.horror .iq-log { background:#0a0305; border-color:#5a1f24; font-family:"Hiragino Mincho ProN","Yu Mincho",serif; }
+  #screen-battle.horror h2 { color:#c42a2f; }
+  /* 結果ホラー演出 */
+  #horror-stage { text-align:center; margin:6px 0; }
+  #horror-stage img { width:96px; height:96px; }
+  #horror-text { font-family:"Hiragino Mincho ProN","Yu Mincho",serif; color:#e6dfcf; font-size:1rem; line-height:2.1; text-align:left; max-width:520px; margin:0 auto; }
+  #horror-red { font-family:"Hiragino Mincho ProN","Yu Mincho",serif; color:#c42a2f; font-size:1.3rem; font-weight:700; letter-spacing:.35em; margin-top:26px; min-height:1.6em; }
+  #screen-result.h-strip { background:#000; }
+  #screen-result.h-strip .iq-panel { background:#000; border-color:#1c1c1c; }
+  #screen-result.h-strip #result-banner, #screen-result.h-strip #result-ending-title,
+  #screen-result.h-strip #result-ending-body, #screen-result.h-strip #result-eval,
+  #screen-result.h-strip #result-stats, #screen-result.h-strip #result-progress { display:none; }
+  #screen-result.h-strip #result-btns { transition:opacity 1.6s; }
+  #screen-result.h-mono { filter:grayscale(1) contrast(1.06); }
+  #screen-result.h-mono .iq-panel { background:#101012; border-color:#3a3a3f; }
+  #screen-result.h-mono #result-ending-body { font-family:"Hiragino Mincho ProN","Yu Mincho",serif; line-height:2; }
+  #screen-result.h-decay { transition:background 4s; background:#170608; }
+  #screen-result.h-decay .iq-panel { transition:border-color 4s; border-color:#5a1f24; }
+  #screen-result .fadeout { opacity:0 !important; transition:opacity 1.4s; }
 </style>
 </head>
 <body>
@@ -96,6 +120,7 @@
       </div>
       <h1>一歩クエスト</h1>
       <p>一歩しか進めないRPG。<br>右は商店、後ろは教会、左はふしぎな泉。<br>限られた準備で一歩前に進み、魔王に挑め。</p>
+      <p style="color:#8d84ad;font-size:.82rem;">魔王は、世界の果てにいるのではない。一歩先にいる。</p>
     </div>
     <div class="iq-records" id="title-records"></div>
     <div class="iq-center">
@@ -108,6 +133,7 @@
         <li>右の商店で装備を買い、後ろの教会で加護を1つ受け、左の泉はギャンブル。</li>
         <li>準備ができたら「一歩前に進む」。その先で魔王が待っている。</li>
         <li>エンディングは全部で <b id="howto-total">160</b> 種類。準備の組み合わせと戦いぶりで結末が変わる。</li>
+        <li>施設には、選んではいけないと言われる選択肢もある。選ぶかどうかは、あなた次第。ただし、選んだ結果は、あなたの責任だ。</li>
       </ul>
     </div>
     <div class="iq-center" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
@@ -153,6 +179,11 @@
   <!-- 結果画面 -->
   <section id="screen-result" class="screen">
     <div class="iq-panel">
+      <div id="horror-stage" style="display:none;">
+        <img class="px" id="horror-img" src="assets/img/hero_horror.png" alt="" style="display:none;">
+        <div id="horror-text"></div>
+        <div id="horror-red"></div>
+      </div>
       <div class="iq-result-banner" id="result-banner"></div>
       <div class="iq-ending-title" id="result-ending-title"></div>
       <p id="result-ending-body" style="font-size:.95rem;"></p>
@@ -160,7 +191,7 @@
       <div class="iq-records" id="result-stats"></div>
       <div class="iq-center" id="result-progress" style="font-size:.88rem;color:#bdb2d9;"></div>
     </div>
-    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+    <div id="result-btns" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
       <button class="iq-btn" id="btn-retry">🔁 もう一度（準備から）</button>
       <button class="iq-btn sub" id="btn-share">📋 結果をコピーしてシェア</button>
       <button class="iq-btn sub" id="btn-result-zukan">📖 図鑑</button>
