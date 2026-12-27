@@ -8,12 +8,12 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>一歩クエスト | あそびば</title>
-<meta name="description" content="一歩しか進めないRPG。右は商店、後ろは教会、左はふしぎな泉。限られた準備で一歩前に進み、魔王に挑め。エンディングは84種類。">
+<meta name="description" content="一歩しか進めないRPG。右は商店、後ろは教会、左はふしぎな泉。限られた準備で一歩前に進み、魔王に挑め。エンディングは87種類。">
 <meta property="og:title" content="一歩クエスト">
-<meta property="og:description" content="一歩しか進めないRPG。準備力が明暗を分ける。エンディングは84種類。">
-<!-- 資産URLの ?v= は公開を更新するたびに値を上げる（キャッシュ対策の標準。現在: 20261228-1） -->
-<link rel="stylesheet" href="assets/common.css?v=20261228-1">
-<script src="assets/analytics.js?v=20261228-1"></script>
+<meta property="og:description" content="一歩しか進めないRPG。準備力が明暗を分ける。エンディングは87種類。">
+<!-- 資産URLの ?v= は公開を更新するたびに値を上げる（キャッシュ対策の標準。現在: 20261228-2） -->
+<link rel="stylesheet" href="assets/common.css?v=20261228-2">
+<script src="assets/analytics.js?v=20261228-2"></script>
 <style>
   :root { --iq-panel:#221d33; --iq-panel2:#2d2547; --iq-line:#574a85; --iq-gold:#f8d064; }
   body { background:#14101f; color:#f2ede6; }
@@ -56,7 +56,15 @@
   .iq-item .nm { font-weight:700; font-size:.95rem; }
   .iq-item .ds { font-size:.78rem; color:#c9c0e4; min-height:2.4em; }
   .iq-item .pr { color:var(--iq-gold); font-weight:700; font-size:.9rem; }
-  .iq-item button { margin-top:6px; width:100%; padding:8px; font-size:.9rem; }
+  .iq-item button { margin-top:6px; width:100%; padding:8px; font-size:.9rem; min-height:44px; }
+  /* v5: 所持品はアイコン＋名前（タッチ端末でも読めるように） */
+  .iq-held { display:inline-flex; flex-direction:column; align-items:center; gap:1px; max-width:56px; }
+  .iq-held span { font-size:.62rem; color:#c9c0e4; line-height:1.25; text-align:center; }
+  .iq-zk .zk-body { font-size:.82rem; color:#d9d2ee; line-height:1.6; }
+  /* v5: 倒れた側を沈める */
+  .fx-fallen { opacity:.3; filter:grayscale(.85); transform:translateY(10px); transition:opacity .7s, filter .7s, transform .7s; }
+  /* v5: キーボード操作時のフォーカスを可視化 */
+  .iq-cell.fac:focus-visible, .iq-btn:focus-visible { outline:3px solid var(--iq-gold); outline-offset:2px; }
   .iq-item.owned { border-color:var(--iq-gold); }
   .iq-battle-stage { display:flex; justify-content:space-between; align-items:flex-end; padding:8px 6px 0; }
   .iq-battle-stage .side { text-align:center; width:45%; }
@@ -216,7 +224,7 @@
         <div class="iq-hpbar"><div class="iq-hpfill boss" id="battle-boss-bar"></div></div>
       </div>
     </div>
-    <div class="iq-log" id="battle-log"></div>
+    <div class="iq-log" id="battle-log" aria-live="polite"></div>
     <div class="iq-center" style="margin-top:10px;">
       <button class="iq-btn sub" id="btn-skip">⏩ スキップ</button>
     </div>
@@ -267,8 +275,8 @@
 </div>
 <!-- 最深ホラー専用：クラッシュ風演出のオーバーレイ（見た目だけの演出。実害はない） -->
 <div id="crash-overlay" aria-hidden="true"></div>
-<script src="assets/logic.js?v=20261228-1"></script>
-<script src="assets/endings.js?v=20261228-1"></script>
-<script src="assets/game.js?v=20261228-1"></script>
+<script src="assets/logic.js?v=20261228-2"></script>
+<script src="assets/endings.js?v=20261228-2"></script>
+<script src="assets/game.js?v=20261228-2"></script>
 </body>
 </html>

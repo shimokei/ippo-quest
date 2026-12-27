@@ -36,6 +36,12 @@
     hurt: function () { tone(130, 0.14, "sawtooth", 0.06); },
     heal: function () { tone(659, 0.1, "triangle", 0.07); tone(880, 0.16, "triangle", 0.07, 0.09); },
     spell: function () { tone(740, 0.09, "sawtooth", 0.04); tone(988, 0.12, "sawtooth", 0.04, 0.06); },
+    /* 属性ごとに聞き分けられる音にする（炎=低く荒い／氷=高く澄む／雷=速い連打） */
+    spellFire: function () { tone(160, 0.16, "sawtooth", 0.055); tone(90, 0.22, "sawtooth", 0.05, 0.04); tone(320, 0.1, "square", 0.03, 0.02); },
+    spellIce: function () { tone(1560, 0.14, "sine", 0.05); tone(2093, 0.2, "sine", 0.045, 0.07); },
+    spellThunder: function () { tone(1180, 0.05, "square", 0.05); tone(880, 0.05, "square", 0.05, 0.05); tone(660, 0.08, "square", 0.05, 0.1); },
+    taunt: function () { tone(147, 0.22, "triangle", 0.06); tone(139, 0.3, "triangle", 0.05, 0.12); },
+    pinch: function () { tone(110, 0.12, "sine", 0.07); tone(110, 0.12, "sine", 0.07, 0.22); },
     dark: function () { tone(98, 0.5, "sine", 0.08); tone(104, 0.5, "sine", 0.06, 0.05); },
     win: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.18, "square", 0.05, i * 0.12); }); },
     lose: function () { [392, 330, 262, 196].forEach(function (f, i) { tone(f, 0.2, "triangle", 0.06, i * 0.14); }); }
@@ -84,6 +90,13 @@
     steel: { core: "鋼の剣士", name: "鋼の剣", text: "鋼の剣の確かな重みが、魔王を少しずつ、しかし確実に追い詰めていった。" },
     book: { core: "書の使い手", name: "魔法の書", text: "剣ではなく、書が戦った。ページの向こうから届く魔法が、魔王を確実に削り続けた。" },
     none: { core: "素手の拳士", name: "素手", text: "剣すら持たず、拳と準備だけで魔王に勝った。もはや伝説である。" }
+  };
+  /* 敗北側の武器文は勝利文の流用にしない（「勝った」「伝説である」が敗北文に混ざる事故の防止） */
+  var L_WEAPON = {
+    flame: { text: "炎の剣は弱点を捉えていた。だが届かなかった。刃の届く距離まで、身体のほうが持たなかったのだ。" },
+    steel: { text: "鋼の剣は折れなかった。折れたのは、振るう側のほうだった。" },
+    book: { text: "書は最後のページまで開いた。だが、魔法だけでは命は買えなかった。" },
+    none: { text: "拳は最後まで握られていた。だが準備の差は、拳では埋まらなかった。" }
   };
   var W_HP = {
     full: { adj: "無傷の", text: "しかも傷らしい傷もなく、涼しい顔で門をくぐり抜けた。" },
@@ -174,7 +187,8 @@
     // 新形式: L:死因:武器:加護有無:泉有無 / 旧形式(v1): L:死因:武器:加護:泉:残金帯
     var c = L_CAUSE[p[1]], lw = W_WEAPON[p[2]], lb = BLESS_TXT[p[3]], ls = SPRING_TXT[p[4]] || SPRING_TXT.none;
     var ltitle = c.adj + "の" + lw.core + lb.suffix;
-    var lbody = [c.text, lw.text.replace("勝った", "挑んだ"), lb.text, ls.text, p[5] ? L_GOLD[p[5]] : ""].filter(Boolean).join("") + " " + pickById(LOSE_CLOSE, id);
+    var lweapon = (L_WEAPON[p[2]] || lw).text;
+    var lbody = [c.text, lweapon, lb.text, ls.text, p[5] ? L_GOLD[p[5]] : ""].filter(Boolean).join("") + " " + pickById(LOSE_CLOSE, id);
     var lhint = lw.name + "で挑み、" + c.adj + "に終わると…？";
     return { title: ltitle, body: lbody, hint: lhint, kind: "敗北", tone: null };
   }
@@ -222,13 +236,14 @@
   function renderPrep() {
     var s = curStats();
     $("prep-status").innerHTML =
+      "<span>👹 魔王 HP <b>" + L.BOSS.hp + "</b>／攻撃 <b>" + L.BOSS.atk + "</b>／弱点 <b>炎</b></span>" +
       "<span>💰 <b>" + run.gold + "</b> G</span>" +
       "<span>⚡ 行動力 <b>" + run.ap + "</b></span>" +
       "<span>❤️ HP <b>" + s.maxHp + "</b></span>" +
       "<span>⚔️ 攻撃 <b>" + s.atk + "</b>" + (s.fire ? "（炎）" : "") + "</span>" +
       "<span>🛡️ 防御 <b>" + s.def + "</b></span>";
-    var icons = run.items.map(function (id) { var it = L.itemById(id); return "<img class='px' src='assets/img/" + it.img + ".png' title='" + it.name + "'>"; }).join("");
-    if (run.blessing) { var bl = L.BLESSINGS.filter(function (b) { return b.id === run.blessing; })[0]; icons += "<img class='px' src='assets/img/" + bl.img + ".png' title='" + bl.name + "'>"; }
+    var icons = run.items.map(function (id) { var it = L.itemById(id); return "<span class='iq-held'><img class='px' src='assets/img/" + it.img + ".png' title='" + it.name + "'><span>" + it.name + "</span></span>"; }).join("");
+    if (run.blessing) { var bl = L.BLESSINGS.filter(function (b) { return b.id === run.blessing; })[0]; icons += "<span class='iq-held'><img class='px' src='assets/img/" + bl.img + ".png' title='" + bl.name + "'><span>" + bl.name + "</span></span>"; }
     if (run.items.indexOf("dark_book") >= 0) icons += "<span style='font-size:.8rem;color:#c9a0f0;'>📕黒い書" + (run.flags.readDark ? "（読んだ）" : run.darkDecided ? "（読まない）" : "（未読）") + "</span>";
     if (run.flags.charm) icons += "<span style='font-size:.8rem;color:#f8d064;'>🧿古いお守り</span>";
     if (run.springVisited) {
@@ -249,12 +264,19 @@
       if (c.empty) return "<div class='iq-cell'></div>";
       if (c.hero) return "<div class='iq-cell'><img class='px' src='assets/img/hero.png'><div>あなた</div></div>";
       var done = (c.fac === "church" && run.blessing) || (c.fac === "spring" && run.springVisited);
-      return "<div class='iq-cell fac" + (selectedFacility === c.fac ? " sel" : "") + (done ? " done" : "") + "' data-fac='" + c.fac + "' role='button'>" +
+      return "<div class='iq-cell fac" + (selectedFacility === c.fac ? " sel" : "") + (done ? " done" : "") + "' data-fac='" + c.fac + "' role='button' tabindex='0' aria-label='" + c.name + "'>" +
         "<img class='px' src='assets/img/" + c.img + ".png'><div>" + c.name + "</div><div class='dir'>" + c.dir + "</div></div>";
     }).join("");
     Array.prototype.forEach.call($("prep-map").querySelectorAll("[data-fac]"), function (el) {
       el.addEventListener("click", function () { selectedFacility = el.getAttribute("data-fac"); SND.select(); renderPrep(); });
+      el.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") { if (ev.preventDefault) ev.preventDefault(); selectedFacility = el.getAttribute("data-fac"); SND.select(); renderPrep(); }
+      });
     });
+    // 「一歩前に進む」ボタン：残りの行動力・所持金をその場で見せ、進む判断の材料にする。
+    // 準備が変わるたびに二段タップの構えは解除する。
+    run.stepArmed = false;
+    $("btn-step").textContent = "👣 一歩前に進む（魔王戦） ― 残り行動力 " + run.ap + "・" + run.gold + "G";
     renderFacility();
   }
 
@@ -292,7 +314,7 @@
     }
     if (selectedFacility === "shop") {
       var html2 = "<h3>🪙 商店（右）― 1回の買い物で行動力1</h3>";
-      if (run.lastShopLine) html2 += "<p class='iq-talk'>" + run.lastShopLine + "</p>";
+      html2 += "<p class='iq-talk'>" + (run.lastShopLine || "店主「いらっしゃい。……おっと、門へ行く人だな。なら、命を預かる売り方をしよう。品の説明は正直に書いてある。俺の失敗談も、混じってるがな」") + "</p>";
       html2 += "<div class='iq-shop-grid'>";
       L.SHOP_ITEMS.forEach(function (it) {
         var owned = run.items.indexOf(it.id) >= 0;
@@ -494,7 +516,8 @@
     if (band === 60) return st.items.some(function (id) { return L.BOOKS.indexOf(id) >= 0; })
       ? "魔王「ページが、めくれるたびに削られていく。……悪くない戦い方だ」"
       : "魔王「半分か。何十年も待った甲斐があるというものだ」";
-    return "魔王「……ここまで来た者は、数えるほどしかいない。名を聞いたのも、その一人だ」";
+    if (f.nameAsked) return "魔王「名を聞いた者も、ここまでは来なかった。……お前は、来た」";
+    return "魔王「……ここまで来た者は、数えるほどしかいない。お前は、その一人だ」";
   }
   function bossLastLine(sum, st) {
     var f = st.flags || {};
@@ -521,8 +544,9 @@
     bsec.classList.toggle("horror", horror);
     bsec.classList.remove("pinch");
     $("battle-boss").src = "assets/img/" + (horror ? "boss_horror" : "boss") + ".png";
-    $("battle-boss").classList.remove("fx-enraged");
+    $("battle-boss").classList.remove("fx-enraged", "fx-fallen");
     $("battle-hero").src = "assets/img/" + (run.flags.readDark ? "hero_horror" : "hero") + ".png";
+    $("battle-hero").classList.remove("fx-fallen");
     show("screen-battle");
     var log = $("battle-log"); log.innerHTML = "";
     var stage = $("battle-stage");
@@ -546,8 +570,11 @@
       var s = document.createElement("span");
       s.className = "iq-dmg pop " + (cls || "");
       s.textContent = text;
-      s.style.left = side === "boss" ? "62%" : "12%";
-      s.style.top = "18%";
+      // 出現位置を少し散らす（同ターンの複数ヒットが重なって読めなくなるのを防ぐ）
+      var jitterX = Math.floor(Math.random() * 13) - 6;
+      var jitterY = Math.floor(Math.random() * 13);
+      s.style.left = (side === "boss" ? 62 + jitterX : 12 + jitterX) + "%";
+      s.style.top = (10 + jitterY) + "%";
       stage.appendChild(s);
       setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 850);
     }
@@ -581,6 +608,9 @@
     function finish() {
       if (finished) return; finished = true;
       if (battleTimer) { clearInterval(battleTimer); battleTimer = null; }
+      // 倒れた側を沈める（勝敗の確定を画面でも見せる）
+      var fallenEl = sum.win ? $("battle-boss") : $("battle-hero");
+      if (fallenEl) fallenEl.classList.add("fx-fallen");
       line(bossLastLine(sum, st), "sys");
       setTimeout(function () { showResult(sum, st); }, 700);
     }
@@ -607,7 +637,11 @@
         spellTrail(ev.spell);
         if (ev.spell === "heal") { spawnDmg("hero", "+12", "heal"); }
         else { flash(bossEl, ev.spell === "fire" ? "fx-hit-fire" : "fx-hit"); spawnDmg("boss", ev.dmg, SPELL_FX[ev.spell] || ""); if (ev.spell === "fire") hitStopUntil = Date.now() + 150; }
-        SND.spell();
+        if (ev.spell === "fire") SND.spellFire();
+        else if (ev.spell === "ice") SND.spellIce();
+        else if (ev.spell === "thunder") SND.spellThunder();
+        else if (ev.spell === "heal") SND.heal();
+        else SND.spell();
       } else if (ev.type === "poison") {
         bossHp = ev.bossHp;
         line("☠ 毒が回っている… " + ev.dmg + " ダメージ", "good");
@@ -619,11 +653,13 @@
         SND.crit(); hitStopUntil = Date.now() + 300;
       } else if (ev.type === "taunt") {
         line(bossTauntLine(ev.band, st), "sys");
+        SND.taunt();
         if (ev.band === 60) bossEl.classList.add("fx-enraged");
         if (ev.band === 30) { bossEl.classList.remove("anim-shake"); void bossEl.offsetWidth; bossEl.classList.add("anim-shake"); }
       } else if (ev.type === "pinch") {
         bsec.classList.add("pinch");
         line("（息が荒い。回復か、守りか。あとがない）", "sys");
+        SND.pinch();
       } else if (ev.type === "boss") {
         heroHp = ev.hp;
         line("魔王の攻撃！ " + ev.dmg + " のダメージを受けた", "hurt");
@@ -937,7 +973,7 @@
       html += "<div style='margin:8px 0 2px;font-weight:700;color:var(--iq-gold);'>" + g + "エンディング（" + groups[g].filter(function (e) { return e.got; }).length + "／" + groups[g].length + "）</div>";
       html += groups[g].map(function (e) {
         return e.got
-          ? "<div class='iq-zk'>🏆 <b>" + e.info.title + "</b></div>"
+          ? "<div class='iq-zk'>🏆 <b>" + e.info.title + "</b><br><span class='zk-body'>" + e.info.body + "</span></div>"
           : "<div class='iq-zk locked'>？？？<br><span class='hint'>ヒント：" + e.info.hint + "</span></div>";
       }).join("");
     });
@@ -947,7 +983,18 @@
   /* ---------- イベント ---------- */
   $("btn-start").addEventListener("click", function () { SND.select(); newRun(); renderPrep(); show("screen-prep"); });
   $("btn-prep-back").addEventListener("click", function () { renderTitle(); show("screen-title"); });
-  $("btn-step").addEventListener("click", startBattle);
+  $("btn-step").addEventListener("click", function () {
+    // 完全無準備での一歩だけは二段タップにする（誤タップで準備機会を失うのを防ぐ）。
+    // 意図して進む場合はもう一度押せばよい。準備済みの場合は従来どおり即開始。
+    var noPrepAtAll = run && run.items.length === 0 && !run.blessing && !run.springVisited;
+    if (noPrepAtAll && !run.stepArmed) {
+      run.stepArmed = true;
+      $("btn-step").textContent = "⚠ 本当に、何の準備もせずに進む？（もう一度押すと進む）";
+      SND.select();
+      return;
+    }
+    startBattle();
+  });
   $("btn-retry").addEventListener("click", function () { clearHorror(); newRun(); renderPrep(); show("screen-prep"); });
   $("btn-result-title").addEventListener("click", function () { clearHorror(); renderTitle(); show("screen-title"); });
   $("btn-zukan").addEventListener("click", function () { renderZukan(); show("screen-zukan"); });

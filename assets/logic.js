@@ -217,7 +217,10 @@
     var flags = st.flags || {};
     var weapon = weaponKind(st);
     var blessing = st.blessing || "none";
-    var springRaw = st.springVisited ? (st.spring || "plain") : "none";
+    // 泉に「行った」ことと「飲んで、ただの水だった」ことは分ける。
+    // のぞく/手を入れるだけで飲んでいない場合（spring=null）は "none" 扱いにし、
+    // 「ただの水を飲んだ者」の結末が、飲んでいないプレイに付かないようにする。
+    var springRaw = st.springVisited ? (st.spring || "none") : "none";
     var spring = springRaw === "power" || springRaw === "life" ? "blessed" : springRaw;
     var goldLeft = START_GOLD - (st.spent || 0);
     var noPrep = st.items.length === 0 && !st.blessing && !st.springVisited;
